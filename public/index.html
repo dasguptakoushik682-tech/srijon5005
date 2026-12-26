@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GUITARVERSE ACADEMY — Online Guitar Learning Platform</title>
+  <meta name="description" content="Master acoustic and electric guitar with recorded courses, BASIC (₹599/mo), STANDARD (₹999/mo), NOBEL (₹1,999/mo), and SUPREME (₹9,999 one-time), live classes, THE MUSIC STUDIO, and interactive Practice Studio." />
+  <meta property="og:title" content="GUITARVERSE ACADEMY — Master the Guitar" />
+  <meta property="og:description" content="From your first acoustic chord to electrifying guitar solos, discover the musician within you." />
+  <meta property="og:image" content="/assets/img_hero_concert.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/jpeg" href="/assets/app_icon_artwork.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="demo-ribbon">
+    <span><span class="demo-dot"></span> &nbsp;<strong>PREVIEW / CONFIG STATUS</strong> — <span id="serverStatusLabel">Checking backend integrations…</span></span>
+    <span id="demoTierBadge" class="badge badge-BASIC">Preview: BASIC</span>
+    <button type="button" class="demo-pill-btn" data-nav="memberships">Switch Tier</button>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" data-nav="home" role="button" tabindex="0" aria-label="Guitarverse Academy Home">
+        <img src="/assets/app_icon_artwork.jpg" alt="Guitarverse Academy logo" />
+        <div class="brand-text">
+          <span class="brand-name">GUITARVERSE</span>
+          <span class="brand-sub">ACADEMY</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <button type="button" class="nav-btn active" data-nav="home">Home</button>
+        <button type="button" class="nav-btn" data-nav="courses">Courses</button>
+        <button type="button" class="nav-btn" data-nav="memberships">Memberships</button>
+        <button type="button" class="nav-btn" data-nav="live">Live Classes</button>
+        <button type="button" class="nav-btn" data-nav="music">Music Studio</button>
+        <button type="button" class="nav-btn" data-nav="community">Community<span id="commUnreadBadge" class="unread-pill" style="display:none;">0</span></button>
+        <button type="button" class="nav-btn" data-nav="studio">Practice</button>
+        <button type="button" class="nav-btn" data-nav="portfolio">Portfolio</button>
+        <button type="button" class="nav-btn" data-nav="contact">Contact</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="nav-btn" data-nav="profile">Profile</button>
+        <button type="button" class="nav-btn" data-nav="dashboard">Student Portal</button>
+        <button type="button" class="nav-btn" data-nav="admin-login">Admin Portal</button>
+        <button type="button" class="btn-outline btn-sm" id="navAuthBtn" data-nav="student-login">Login / Sign Up</button>
+      </div>
+
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" aria-label="Mobile Navigation">
+      <button type="button" class="nav-btn" data-nav="home">Home</button>
+      <button type="button" class="nav-btn" data-nav="courses">Courses</button>
+      <button type="button" class="nav-btn" data-nav="memberships">Memberships</button>
+      <button type="button" class="nav-btn" data-nav="live">Live Classes</button>
+      <button type="button" class="nav-btn" data-nav="music">THE MUSIC STUDIO</button>
+      <button type="button" class="nav-btn" data-nav="community">GUITARVERSE COMMUNITY</button>
+      <button type="button" class="nav-btn" data-nav="studio">Practice Studio (Chords &amp; Metronome)</button>
+      <button type="button" class="nav-btn" data-nav="portfolio">About / Portfolio</button>
+      <button type="button" class="nav-btn" data-nav="contact">Contact &amp; FAQ</button>
+      <button type="button" class="nav-btn" data-nav="profile">My Profile &amp; Avatar</button>
+      <button type="button" class="nav-btn" data-nav="dashboard">Student Dashboard</button>
+      <button type="button" class="nav-btn" data-nav="admin-login">Admin / Teacher Portal</button>
+      <button type="button" class="btn-primary btn-sm" data-nav="student-login" style="margin-top:6px;">Student Login</button>
+      <button type="button" class="btn-outline btn-sm" data-nav="student-register">Create Student Account</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <img class="hero-bg" src="/assets/img_hero_concert.jpg" alt="Electric guitarist performing solo under neon purple stage lights" />
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <span class="badge badge-STANDARD">🎸 GUITARVERSE ACADEMY</span>
+          <h1 id="heroHeading">MASTER THE GUITAR. UNLEASH YOUR SOUND.</h1>
+          <p id="heroSubtitle">From your first acoustic chord to electrifying guitar solos, discover the musician within you.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" data-nav="courses">EXPLORE COURSES</button>
+            <button type="button" class="btn-outline" data-nav="portfolio">▶ WATCH PERFORMANCE</button>
+          </div>
+          <div class="hero-highlights">
+            <span><strong>BASIC ₹599/mo</strong> → <strong>SUPREME ₹9,999</strong></span>
+            <span><strong>54 Verified</strong> Chords &amp; Audio</span>
+            <span><strong>Compound</strong> 6/8 &amp; 12/8 Metronome</span>
+            <span><strong>Zoom &amp; In-App</strong> Live Architecture</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:28px;">
+        <div class="eyebrow">Select Your Portal</div>
+        <h2>WELCOME TO GUITARVERSE ACADEMY</h2>
+        <p>Master the Guitar. Unleash Your Sound. Choose your dedicated portal below.</p>
+      </div>
+      <div class="portal-grid">
+        <div class="portal-card portal-admin">
+          <div class="portal-icon">🔐</div>
+          <span class="badge badge-SUPER_ADMIN" style="width:fit-content;">SUPER_ADMIN · ADMIN · TEACHER</span>
+          <h3 style="font-size:24px;margin:2px 0;">ADMIN PORTAL</h3>
+          <p style="color:var(--text-secondary);font-size:14px;margin:0;">Manage courses, students, recordings, memberships, live classes, teachers, and academy operations.</p>
+          <div class="portal-actions">
+            <button type="button" class="btn-primary" data-nav="admin-login">ADMIN LOGIN</button>
+          </div>
+        </div>
+        <div class="portal-card">
+          <div class="portal-icon">🎓</div>
+          <span class="badge badge-STUDENT" style="width:fit-content;">STUDENT LEARNING PORTAL</span>
+          <h3 style="font-size:24px;margin:2px 0;">STUDENT PORTAL</h3>
+          <p style="color:var(--text-secondary);font-size:14px;margin:0;">Learn acoustic and electric guitar, explore courses, practice, attend live classes, and connect with fellow musicians.</p>
+          <div class="portal-actions">
+            <button type="button" class="btn-primary" data-nav="student-login">STUDENT LOGIN</button>
+            <button type="button" class="btn-outline" data-nav="student-register">CREATE STUDENT ACCOUNT</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div class="eyebrow">Choose Your Sound</div>
+        <h2>Acoustic &amp; Electric Learning Tracks</h2>
+        <p>Progressive, structured lessons built to guide you from first open chords to confident stage improvisation.</p>
+      </div>
+      <div class="grid-2 section-space">
+        <div class="track-card" data-filter-cat="ACOUSTIC" role="button" tabindex="0">
+          <img src="/assets/img_course_acoustic.jpg" alt="Acoustic guitar learning track" />
+          <div class="overlay">
+            <div class="eyebrow">Acoustic Track</div>
+            <h3>Open Chords, Strumming &amp; Fingerstyle</h3>
+            <p style="margin:6px 0 0;color:var(--text-secondary);font-size:13px;">Posture, tuning, barre strength, Travis picking &amp; musical arrangements.</p>
+          </div>
+        </div>
+        <div class="track-card" data-filter-cat="ELECTRIC" role="button" tabindex="0">
+          <img src="/assets/img_course_electric.jpg" alt="Electric guitar learning track" />
+          <div class="overlay">
+            <div class="eyebrow">Electric Track</div>
+            <h3>Riffs, Lead Solos, Tone &amp; Production</h3>
+            <p style="margin:6px 0 0;color:var(--text-secondary);font-size:13px;">Power chords, bending, vibrato, sweep picking &amp; home studio recording.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card artist-row section-space">
+        <img class="artist-img" src="/assets/img_artist_portrait.jpg" alt="Resident guitarist portrait" />
+        <div>
+          <div class="eyebrow">Meet The Musician</div>
+          <h2 id="homeInstructorName" style="margin-bottom:10px;">Resident Guitarist (Editable Profile)</h2>
+          <p id="homeInstructorBio" style="color:var(--text-secondary);margin:0 0 18px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" data-nav="music">Open THE MUSIC STUDIO</button>
+            <button type="button" class="btn-primary" data-nav="studio">Launch Practice Studio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head split">
+        <div>
+          <div class="eyebrow">Recorded Curriculum</div>
+          <h2>Featured Courses</h2>
+        </div>
+        <button type="button" class="btn-outline btn-sm" data-nav="courses">View All Courses →</button>
+      </div>
+      <div id="homeFeaturedCourses" class="grid-3 section-space"></div>
+
+      <div class="section-head">
+        <div class="eyebrow">Academy Memberships</div>
+        <h2>Four Exact Plans — Transparent Pricing</h2>
+        <p><strong>BASIC</strong> (₹599/mo), <strong>STANDARD</strong> (₹999/mo), <strong>NOBEL</strong> (₹1,999/mo) &amp; <strong>SUPREME</strong> (₹9,999 one-time). Higher tiers include all lower recorded courses.</p>
+      </div>
+      <div id="homePlansGrid" class="grid-4 section-space"></div>
+
+      <div class="section-head">
+        <div class="eyebrow">Student Reviews</div>
+        <h2>Verified Student Reviews</h2>
+        <p>Zero fabricated testimonials or fake student counts. Publish verified student feedback from Admin → Reviews.</p>
+      </div>
+      <div id="homeReviewsGrid" class="grid-3 section-space"></div>
+
+      <div class="section-head">
+        <div class="eyebrow">Got Questions?</div>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div id="homeFaqList" class="section-space"></div>
+    </section>
+
+    <!-- COURSES -->
+    <section id="view-courses" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Recorded Library</div>
+        <h2>Acoustic, Electric, Lead &amp; Theory Courses</h2>
+        <p>Only explicitly <strong>PUBLISHED</strong> videos appear inside student courses. Private/Draft videos stay hidden until the admin publishes them.</p>
+      </div>
+      <input id="courseSearch" class="input" type="search" placeholder="Search courses (acoustic, blues, barre, sweep, theory…)" style="margin-bottom:14px;" aria-label="Search courses" />
+      <div id="courseCategoryChips" class="chip-row"></div>
+      <div id="coursesGrid" class="grid-3"></div>
+      <div class="section-head" style="margin-top:42px;">
+        <div class="eyebrow">Admin-Published Lessons</div>
+        <h2>Published Video Uploads</h2>
+      </div>
+      <div id="studentPublishedVideosGrid" class="grid-3"></div>
+    </section>
+
+    <!-- MEMBERSHIPS -->
+    <section id="view-memberships" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Subscription &amp; Lifetime Plans</div>
+        <h2>Choose Your Membership</h2>
+        <p><strong>BASIC</strong> is updated to <strong>₹599/month</strong> for new enrollments. Existing subscribers are never auto-repriced without Razorpay's approved migration and customer-notification flow.</p>
+      </div>
+      <div class="card card-gold-border" style="margin-bottom:22px;">
+        <div class="eyebrow" style="color:var(--gold);">Local Preview Switcher (No Billing)</div>
+        <p style="margin:4px 0 12px;color:var(--text-secondary);font-size:13px;">Razorpay server-side verification &amp; webhooks are not connected yet. Switch tiers below to preview access rules locally without processing payments.</p>
+        <div id="tierSwitcherRow" class="chip-row" style="margin-bottom:0;"></div>
+      </div>
+      <div id="membershipsFullGrid" class="grid-2"></div>
+    </section>
+
+    <!-- LIVE CLASSES -->
+    <section id="view-live" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Interactive Coaching · Up to 2,000 Seat Capacity Target</div>
+        <h2>Live Guitar Classes</h2>
+        <p id="timezoneLabel">Displayed in your local timezone.</p>
+      </div>
+      <div id="liveEligibilityBanner" class="card" style="margin-bottom:20px;"></div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="eyebrow">WhatsApp Class Alerts (Opt-In)</div>
+        <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 10px;">Official WhatsApp Business API delivery requires server credentials. You can save your opt-in preference here (E.164 format, e.g. <code>+91...</code>); no messages are sent until the server API is connected.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <input id="stuWaPhone" class="input" type="tel" placeholder="+9198XXXXXXXX" style="max-width:260px;" />
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input id="stuWaOptIn" type="checkbox" style="accent-color:var(--neon);width:18px;height:18px;" />
+            Opt in to live-class reminders (default 4h before class)
+          </label>
+          <button type="button" class="btn-outline btn-sm" id="saveStuWaBtn">Save Preference</button>
+        </div>
+      </div>
+      <div id="liveClassesGrid" class="grid-2"></div>
+    </section>
+
+    <!-- THE MUSIC STUDIO (Public Published Songs Library) -->
+    <section id="view-music" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Original Performances &amp; Releases</div>
+        <h2>THE MUSIC STUDIO</h2>
+        <p>Listen to officially published songs, singing performances, acoustic sets, and electric guitar demos. Unpublished drafts remain private to the administrator.</p>
+      </div>
+      <div id="publishedSongsGrid" class="grid-2"></div>
+    </section>
+
+    <!-- PRACTICE STUDIO (54 Chords + Tuner + Compound Metronome + Timer) -->
+    <section id="view-studio" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Interactive Practice Tools</div>
+        <h2>Guitar Practice Studio</h2>
+        <p>54 verified guitar chords with Web Audio strumming, standard reference tuner, accurate lookahead metronome with compound meters (6/8, 12/8 &amp; custom), and session stopwatch.</p>
+      </div>
+      <div class="chip-row" id="studioTabs">
+        <button type="button" class="chip active" data-studio-tab="chords">Chord Library (54)</button>
+        <button type="button" class="chip" data-studio-tab="tuner">Guitar Tuner</button>
+        <button type="button" class="chip" data-studio-tab="metronome">Metronome</button>
+        <button type="button" class="chip" data-studio-tab="timer">Timer &amp; History</button>
+      </div>
+
+      <div id="studio-chords" class="studio-panel active grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <h3 id="selectedChordTitle">A Major</h3>
+            <span id="selectedChordCat" class="badge badge-STANDARD">Major</span>
+          </div>
+          <div id="chordSvgHost" style="max-width:300px;margin:8px auto;"></div>
+          <p id="selectedChordFrets" style="font-family:var(--font-mono);color:var(--gold);font-size:12px;text-align:center;margin:6px 0;"></p>
+          <p id="selectedChordTip" style="color:var(--text-secondary);font-size:13px;text-align:center;margin:0 0 14px;"></p>
+          <button type="button" class="btn-primary btn-full" id="strumChordBtn">♪ STRUM CHORD (AUDIO)</button>
+        </div>
+        <div class="card">
+          <input id="chordSearch" class="input" type="search" placeholder="Search chord (Am, F#m, Gmaj7, Dm7, Bdim, Cadd9…)" style="margin-bottom:12px;" />
+          <div id="chordFilterChips" class="chip-row"></div>
+          <div id="chordButtonsGrid" class="chord-grid" style="max-height:360px;overflow-y:auto;padding-right:4px;"></div>
+        </div>
+      </div>
+
+      <div id="studio-tuner" class="studio-panel">
+        <div class="card" style="text-align:center;">
+          <div class="eyebrow">Standard Tuning · E A D G B e</div>
+          <h3 style="margin-bottom:8px;">Reference Pitch Generator</h3>
+          <p style="color:var(--text-secondary);font-size:13.5px;margin:0 0 22px;">Tap any string below to hear its exact synthesized tuning pitch.</p>
+          <div id="tunerButtonsGrid" class="tuner-grid"></div>
+          <div id="tunerStatus" style="font-family:var(--font-mono);color:var(--gold);font-size:12px;margin-top:18px;">Tap a string to play reference pitch.</div>
+        </div>
+      </div>
+
+      <div id="studio-metronome" class="studio-panel">
+        <div class="card" style="max-width:640px;margin:0 auto;text-align:center;">
+          <div class="eyebrow">Lookahead Web Audio Scheduler</div>
+          <div id="metroBpmDisplay" style="font-family:var(--font-mono);font-size:70px;font-weight:700;line-height:1.05;margin-top:6px;">92</div>
+          <div id="metroPulseDesc" style="color:var(--gold);font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.06em;">BPM · Quarter-note beat unit (4/4)</div>
+          <div id="metroBeatDots" class="beat-dots"></div>
+          <div style="display:flex;align-items:center;gap:12px;margin:14px 0;">
+            <button type="button" class="btn-outline btn-sm" id="bpmMinus">−5</button>
+            <input type="range" id="bpmSlider" min="40" max="220" value="92" style="flex:1;accent-color:var(--neon);" aria-label="BPM Slider" />
+            <button type="button" class="btn-outline btn-sm" id="bpmPlus">+5</button>
+          </div>
+          <div class="chip-row" style="justify-content:center;margin-bottom:10px;" id="timeSigRow">
+            <button type="button" class="chip active" data-sig="4/4">4/4</button>
+            <button type="button" class="chip" data-sig="3/4">3/4</button>
+            <button type="button" class="chip" data-sig="2/4">2/4</button>
+            <button type="button" class="chip" data-sig="6/8">6/8</button>
+            <button type="button" class="chip" data-sig="12/8">12/8</button>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px;">
+            <label style="display:flex;align-items:center;gap:6px;">
+              Custom:
+              <input id="customSigTop" class="input" type="number" min="1" max="32" value="4" style="width:66px;padding:8px;" aria-label="Time signature top number" />
+              /
+              <select id="customSigBottom" class="select" style="width:74px;padding:8px;" aria-label="Time signature bottom number">
+                <option value="2">2</option>
+                <option value="4" selected>4</option>
+                <option value="8">8</option>
+                <option value="16">16</option>
+              </select>
+              <button type="button" class="btn-outline btn-sm" id="applyCustomSigBtn">Set</button>
+            </label>
+            <label id="pulseModeWrap" style="display:none;align-items:center;gap:6px;">
+              BPM Pulse:
+              <select id="metroPulseMode" class="select" style="width:165px;padding:8px;">
+                <option value="pulse">Dotted-Quarter</option>
+                <option value="subdivision">Eighth-Note</option>
+              </select>
+            </label>
+          </div>
+          <div style="display:flex;gap:14px;align-items:center;justify-content:center;margin-bottom:16px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;">
+              Volume
+              <input type="range" id="metroVolSlider" min="0" max="100" value="75" style="width:120px;accent-color:var(--gold);" />
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+              <input type="checkbox" id="metroAccentToggle" checked style="accent-color:var(--neon);" />
+              Strong beat accent
+            </label>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn-primary" id="metroToggleBtn" style="flex:2;">START METRONOME</button>
+            <button type="button" class="btn-outline" id="metroTapBtn" style="flex:1;">TAP TEMPO</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="studio-timer" class="studio-panel grid-2">
+        <div class="card" style="text-align:center;">
+          <div class="eyebrow">Session Stopwatch</div>
+          <div id="timerDisplay" style="font-family:var(--font-mono);font-size:58px;font-weight:700;margin:10px 0;">00:00</div>
+          <label class="field-label" style="text-align:left;" for="timerFocus">Focus Area</label>
+          <select id="timerFocus" class="select">
+            <option>Chords &amp; Rhythm</option>
+            <option>Pentatonic Speed</option>
+            <option>Fingerpicking</option>
+            <option>Bending &amp; Vibrato</option>
+            <option>Ear Training</option>
+            <option>Song Performance</option>
+          </select>
+          <label class="field-label" style="text-align:left;" for="timerNotes">Session Notes</label>
+          <input id="timerNotes" class="input" type="text" placeholder="Optional practice notes…" />
+          <div style="display:flex;gap:10px;margin-top:16px;">
+            <button type="button" class="btn-primary" id="timerStartBtn" style="flex:1;">START</button>
+            <button type="button" class="btn-outline" id="timerResetBtn">RESET</button>
+            <button type="button" class="btn-outline btn-success" id="timerSaveBtn">SAVE</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <h3>Practice History</h3>
+            <span id="practiceGoalLabel" class="badge badge-ok">0 / 180 min</span>
+          </div>
+          <div class="progress-track" style="margin:10px 0 16px;">
+            <div id="practiceGoalFill" class="progress-fill green" style="width:0%;"></div>
+          </div>
+          <div id="practiceHistoryList" class="list-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="view-portfolio" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Musician Portfolio</div>
+        <h2 id="portfolioArtistName">Resident Guitarist (Editable Profile)</h2>
+        <p>Sample performance gallery — replace entries with approved embeds in production.</p>
+      </div>
+      <div class="card artist-row" style="margin-bottom:24px;">
+        <img class="artist-img" src="/assets/img_artist_portrait.jpg" alt="Artist portrait" />
+        <div>
+          <span class="badge badge-warn" style="margin-bottom:10px;">Editable Placeholder Content</span>
+          <p id="portfolioArtistBio" style="color:var(--text-secondary);"></p>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:0;"><strong>Focus:</strong> Acoustic Fingerstyle · Modern Electric Lead · Blues &amp; Rock Improvisation · Recording &amp; Arrangement</p>
+        </div>
+      </div>
+      <div id="portfolioGalleryGrid" class="grid-2"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="view-contact" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Get In Touch</div>
+        <h2>Contact Guitarverse Academy</h2>
+        <p>No phone numbers or email addresses are fabricated. Configure real channels before launch.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Send an Inquiry</h3>
+          <form id="contactForm">
+            <label class="field-label" for="cName">Name</label>
+            <input id="cName" class="input" type="text" required placeholder="Your name" />
+            <label class="field-label" for="cEmail">Email</label>
+            <input id="cEmail" class="input" type="email" required placeholder="you@example.com" />
+            <label class="field-label" for="cSubject">Subject</label>
+            <input id="cSubject" class="input" type="text" required placeholder="Course or live class question" />
+            <label class="field-label" for="cMessage">Message</label>
+            <textarea id="cMessage" class="textarea" rows="4" required placeholder="How can we help your playing?"></textarea>
+            <button type="submit" class="btn-primary btn-full" style="margin-top:14px;">SAVE TO ADMIN INBOX</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>FAQ</h3>
+          <div id="contactFaqList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTH PORTAL (/login, /register, /signup) -->
+    <section id="view-auth" class="view">
+      <div class="card card-gold-border" style="max-width:560px;margin:20px auto;text-align:center;">
+        <span class="badge badge-warn" style="margin-bottom:12px;">SERVER AUTH REQUIRED FOR PRODUCTION</span>
+        <h2>Student &amp; Admin Access</h2>
+        <p style="color:var(--text-secondary);font-size:13.5px;margin:8px 0 20px;">Passwords are never stored in browser code, HTML, or <code>localStorage</code>. Connect Supabase Auth on the server for real hashed accounts, reset flows, and role protection.</p>
+        <div class="chip-row" style="justify-content:center;">
+          <button type="button" class="chip active" data-auth-tab="login">Student Preview</button>
+          <button type="button" class="chip" data-auth-tab="register">Local Profile</button>
+        </div>
+        <div id="auth-login" class="auth-panel active" style="text-align:left;">
+          <label class="field-label" for="authDisplayName">Preview Display Name</label>
+          <input id="authDisplayName" class="input" type="text" placeholder="Demo Guitarist" />
+          <div style="display:grid;gap:10px;margin-top:16px;">
+            <button type="button" class="btn-primary btn-full" id="enterStudentDemoBtn">Open Student Dashboard (Local Preview)</button>
+            <button type="button" class="btn-outline btn-full" data-nav="admin">Go to Admin Login Gate</button>
+          </div>
+        </div>
+        <div id="auth-register" class="auth-panel" style="text-align:left;">
+          <label class="field-label" for="regDisplayName">Display Name</label>
+          <input id="regDisplayName" class="input" type="text" placeholder="Enter display name" />
+          <label class="field-label" for="regGoal">Weekly Practice Goal (Minutes)</label>
+          <input id="regGoal" class="input" type="number" min="10" max="4200" value="180" />
+          <button type="button" class="btn-primary btn-full" id="createLocalProfileBtn" style="margin-top:16px;">Save Local Profile &amp; Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <div class="section-head split">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div id="dashUserAvatar"></div>
+          <div>
+            <div class="eyebrow">Student Portal (Local Preview)</div>
+            <h2>My Learning Dashboard</h2>
+            <p>Course progress, practice logs, and reservations saved locally until Supabase is connected.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-sm" data-nav="profile">Edit Profile &amp; Avatar</button>
+          <button type="button" class="btn-primary btn-sm" data-nav="community">Community Lounge</button>
+          <button type="button" class="btn-outline btn-sm" id="dashSignOutBtn">Switch Profile View</button>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="card"><div class="eyebrow">Preview Tier</div><div id="dashTierText" class="kpi-val" style="color:var(--neon);">BASIC</div></div>
+        <div class="card"><div class="eyebrow">Lessons Done</div><div id="dashLessonsText" class="kpi-val" style="color:var(--success);">0</div></div>
+        <div class="card"><div class="eyebrow">Practice Logged</div><div id="dashPracticeText" class="kpi-val" style="color:var(--gold);">0 min</div></div>
+        <div class="card"><div class="eyebrow">Live Seats</div><div id="dashSeatsText" class="kpi-val">0</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <h3>Profile Preview</h3>
+          <label class="field-label" for="profName">Display Name</label>
+          <input id="profName" class="input" type="text" />
+          <label class="field-label" for="profGoal">Weekly Practice Goal (min)</label>
+          <input id="profGoal" class="input" type="number" min="10" max="4200" />
+          <button type="button" class="btn-primary" id="saveProfileBtn" style="margin-top:14px;">SAVE LOCAL PROFILE</button>
+        </div>
+        <div class="card">
+          <h3>Membership &amp; Billing</h3>
+          <p style="color:var(--text-secondary);font-size:13.5px;margin:8px 0 14px;">Current public pricing: <strong>BASIC ₹599/mo</strong>, STANDARD ₹999/mo, NOBEL ₹1,999/mo, SUPREME ₹9,999 one-time. Verified Razorpay receipts appear here once configured.</p>
+          <button type="button" class="btn-outline" data-nav="memberships">Manage Preview Tier</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h3>My Live Class Reservations &amp; Waitlist</h3>
+          <button type="button" class="btn-outline btn-sm" data-nav="live">Browse Live Schedule</button>
+        </div>
+        <div id="dashReservationsList" class="list-stack"></div>
+      </div>
+      <div class="card">
+        <h3>Course Progress</h3>
+        <div id="dashCoursesProgress" class="list-stack" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- COMPLETE USER PROFILE & AVATAR PAGE -->
+    <section id="view-profile" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Personal Studio Profile</div>
+        <h2>My Profile &amp; Avatar</h2>
+        <p>Choose from 12 custom guitar/music avatars or upload, crop, zoom, and reposition your own photo from your device gallery.</p>
+      </div>
+      <div id="profilePageHost"></div>
+    </section>
+
+    <!-- EXCLUSIVE GUITARVERSE COMMUNITY (NOBEL, SUPREME & ADMIN) -->
+    <section id="view-community" class="view">
+      <div class="section-head">
+        <div class="eyebrow">Exclusive Members Group Chat</div>
+        <h2>GUITARVERSE COMMUNITY</h2>
+        <p>Real-time group lounge reserved exclusively for active <strong>NOBEL</strong>, <strong>SUPREME</strong>, and verified <strong>ADMIN</strong> members.</p>
+      </div>
+      <div id="communityPageHost"></div>
+    </section>
+
+    <!-- DEDICATED ADMIN & TEACHER LOGIN (/admin/login) -->
+    <section id="view-admin-login" class="view">
+      <div id="adminLoginHost"></div>
+    </section>
+
+    <!-- DEDICATED STUDENT LOGIN (/student/login) -->
+    <section id="view-student-login" class="view">
+      <div id="studentLoginHost"></div>
+    </section>
+
+    <!-- DEDICATED STUDENT REGISTER (/student/register) -->
+    <section id="view-student-register" class="view">
+      <div id="studentRegisterHost"></div>
+    </section>
+
+    <!-- DEDICATED TEACHER DASHBOARD (/admin/teacher-dashboard) -->
+    <section id="view-teacher-dashboard" class="view">
+      <div id="teacherDashboardHost"></div>
+    </section>
+
+    <!-- ADMIN LOGIN GATE + 19-SECTION ADMIN CONSOLE -->
+    <section id="view-admin" class="view">
+      <!-- Dedicated Admin Auth Gate (no hardcoded passwords, no localStorage password) -->
+      <div id="adminAuthGate" class="card card-gold-border" style="max-width:560px;margin:20px auto;">
+        <span class="badge badge-warn" id="adminAuthGateBadge" style="margin-bottom:12px;">SECURE ADMIN GATE · NO HARDCODED PASSWORD</span>
+        <h2 style="margin-bottom:8px;">Administrator Login</h2>
+        <p id="adminAuthStatusMsg" style="color:var(--text-secondary);font-size:13.5px;margin:0 0 16px;">No default administrator password exists in frontend code. Configure <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and a verified <code>staff_accounts</code> row on the server for production password auth.</p>
+        <div id="adminAuthErrorBox" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:rgba(255,82,82,0.12);border:1px solid rgba(255,82,82,0.45);color:#ffb3b3;font-size:12.5px;"></div>
+        <form id="adminLoginForm" style="margin-bottom:16px;">
+          <label class="field-label" for="admEmail">Admin Email</label>
+          <input id="admEmail" class="input" type="email" autocomplete="username" placeholder="admin@yourdomain.com" required />
+          <label class="field-label" for="admPassword">Password</label>
+          <input id="admPassword" class="input" type="password" autocomplete="current-password" placeholder="Verified by Supabase Auth only" required />
+          <button type="submit" class="btn-primary btn-full" id="adminLoginSubmitBtn" style="margin-top:14px;">SIGN IN (REQUIRES SUPABASE)</button>
+        </form>
+        <div style="border-top:1px solid var(--outline);padding-top:14px;text-align:center;">
+          <p style="color:var(--text-muted);font-size:12px;margin:0 0 10px;">Want to test the admin UI, recording studios, and draft publishing locally? Preview mode edits only your browser storage and never grants server access.</p>
+          <button type="button" class="btn-outline btn-sm" id="enterAdminPreviewBtn">Enter Local Admin UI Preview (No Server Auth)</button>
+        </div>
+      </div>
+
+      <!-- Full 19-Section Admin Console -->
+      <div id="adminConsoleWrap" style="display:none;">
+        <div class="section-head split">
+          <div>
+            <div class="eyebrow" id="adminConsoleModeLabel">Academy Control Panel · Local UI Preview Mode</div>
+            <h2>Admin Console</h2>
+            <p>All 19 management sections. External actions (payments, Zoom API, WhatsApp Business API, cloud storage) stay blocked until server credentials are configured.</p>
+          </div>
+          <button type="button" class="btn-outline btn-danger btn-sm" id="adminLogoutBtn">Lock / Logout Admin</button>
+        </div>
+
+        <div class="admin-nav-grid" id="adminTabs">
+          <button type="button" class="chip active" data-admin-tab="overview">1. Overview</button>
+          <button type="button" class="chip" data-admin-tab="students">2. Students</button>
+          <button type="button" class="chip" data-admin-tab="memberships">3. Memberships</button>
+          <button type="button" class="chip" data-admin-tab="courses">4. Courses</button>
+          <button type="button" class="chip" data-admin-tab="videos">5. Video Mgmt</button>
+          <button type="button" class="chip" data-admin-tab="video-studio">6. Video Studio</button>
+          <button type="button" class="chip" data-admin-tab="music-studio">7. Music Studio</button>
+          <button type="button" class="chip" data-admin-tab="songs">8. Recorded Songs</button>
+          <button type="button" class="chip" data-admin-tab="live">9. Live Classes</button>
+          <button type="button" class="chip" data-admin-tab="zoom">10. Zoom</button>
+          <button type="button" class="chip" data-admin-tab="whatsapp">11. WhatsApp</button>
+          <button type="button" class="chip" data-admin-tab="payments">12. Payments</button>
+          <button type="button" class="chip" data-admin-tab="practice">13. Practice Tools</button>
+          <button type="button" class="chip" data-admin-tab="settings">14. Settings</button>
+          <button type="button" class="chip" data-admin-tab="security">15. Security</button>
+          <button type="button" class="chip" data-admin-tab="student-management">16. Student Management</button>
+          <button type="button" class="chip" data-admin-tab="community-mgmt">17. Community Chat</button>
+          <button type="button" class="chip" data-admin-tab="staff-mgmt">18. Staff Management</button>
+          <button type="button" class="chip" data-admin-tab="coupons">19. Coupon Management</button>
+        </div>
+
+        <!-- 1. Overview -->
+        <div id="admin-overview" class="admin-panel active">
+          <div class="grid-4" style="margin-bottom:18px;">
+            <div class="card"><div class="eyebrow">Courses</div><div id="kpiCourses" class="kpi-val">0</div></div>
+            <div class="card"><div class="eyebrow">Videos (Pub / Total)</div><div id="kpiVideos" class="kpi-val" style="color:var(--neon);">0 / 0</div></div>
+            <div class="card"><div class="eyebrow">Songs (Pub / Total)</div><div id="kpiSongs" class="kpi-val" style="color:var(--success);">0 / 0</div></div>
+            <div class="card"><div class="eyebrow">Verified Revenue</div><div class="kpi-val" style="color:var(--gold);">₹0</div></div>
+          </div>
+          <div class="card">
+            <h3>Live Integration Readiness (from <code>/api/config-status</code>)</h3>
+            <div id="integrationReadinessGrid" class="grid-3" style="margin-top:14px;"></div>
+          </div>
+        </div>
+
+        <!-- 2. Students -->
+        <div id="admin-students" class="admin-panel">
+          <div class="card">
+            <h3>Students Directory</h3>
+            <p style="color:var(--text-secondary);font-size:14px;">Connect Supabase PostgreSQL (<code>profiles</code> + <code>subscriptions</code> tables in <code>/supabase/schema.sql</code>) to inspect verified student accounts, opt-in status, and active tiers. No fake students are displayed.</p>
+          </div>
+        </div>
+
+        <!-- 3. Memberships -->
+        <div id="admin-memberships" class="admin-panel">
+          <div class="card" style="margin-bottom:16px;">
+            <h3>Active Plan Structure</h3>
+            <div class="grid-4" style="margin-top:12px;">
+              <div class="card"><span class="badge badge-BASIC">BASIC</span><div class="kpi-val">₹599/mo</div><small style="color:var(--text-secondary);">Updated from ₹499 · No live classes</small></div>
+              <div class="card"><span class="badge badge-STANDARD">STANDARD</span><div class="kpi-val">₹999/mo</div><small style="color:var(--text-secondary);">No live classes</small></div>
+              <div class="card"><span class="badge badge-NOBEL">NOBEL</span><div class="kpi-val">₹1,999/mo</div><small style="color:var(--success);">2 live classes / week</small></div>
+              <div class="card card-supreme"><span class="badge badge-SUPREME">SUPREME</span><div class="kpi-val" style="color:var(--gold);">₹9,999</div><small style="color:var(--gold-soft);">One-time · 3 live/wk</small></div>
+            </div>
+          </div>
+          <div class="card card-gold-border">
+            <h4>Existing BASIC Subscriber Migration Rule</h4>
+            <p style="color:var(--text-secondary);font-size:13px;margin:6px 0 0;">Existing BASIC subscribers remain at their grandfathered rate until migrated using Razorpay's approved plan-change and advance customer-notification process.</p>
+          </div>
+        </div>
+
+        <!-- 4. Courses -->
+        <div id="admin-courses" class="admin-panel grid-2">
+          <div class="card">
+            <h3>Add Course</h3>
+            <label class="field-label" for="admCourseTitle">Title</label>
+            <input id="admCourseTitle" class="input" type="text" placeholder="e.g. Modern Neo-Soul Chords" />
+            <label class="field-label" for="admCourseDesc">Description</label>
+            <input id="admCourseDesc" class="input" type="text" placeholder="Short course summary" />
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label" for="admCourseCat">Category</label>
+                <select id="admCourseCat" class="select"><option value="ACOUSTIC">Acoustic</option><option value="ELECTRIC">Electric</option><option value="LEAD">Lead</option><option value="THEORY">Theory</option></select>
+              </div>
+              <div>
+                <label class="field-label" for="admCourseTier">Required Tier</label>
+                <select id="admCourseTier" class="select"><option value="BASIC">BASIC</option><option value="STANDARD">STANDARD</option><option value="NOBEL">NOBEL</option><option value="SUPREME">SUPREME</option></select>
+              </div>
+            </div>
+            <button type="button" class="btn-primary btn-full" id="admAddCourseBtn" style="margin-top:14px;">+ ADD COURSE</button>
+          </div>
+          <div class="card">
+            <h3>Custom Courses</h3>
+            <div id="adminCustomCoursesList" class="list-stack" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- 5. Video Management (Private-by-default Upload + Publish/Unpublish/Delete) -->
+        <div id="admin-videos" class="admin-panel">
+          <div class="card" style="margin-bottom:18px;">
+            <h3>Upload Video from Gallery / Computer (Private Draft)</h3>
+            <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 12px;">Every uploaded video starts as <strong>DRAFT</strong> and stays hidden from students until you explicitly click <strong>PUBLISH</strong>. Local browser drafts use IndexedDB (max 250 MB) until cloud object storage is connected.</p>
+            <div class="grid-2" style="gap:12px;">
+              <div>
+                <label class="field-label" for="vidUploadTitle">Video Title</label>
+                <input id="vidUploadTitle" class="input" type="text" placeholder="Lesson title" />
+                <label class="field-label" for="vidUploadDesc">Description</label>
+                <input id="vidUploadDesc" class="input" type="text" placeholder="Lesson summary" />
+              </div>
+              <div>
+                <label class="field-label" for="vidUploadCourse">Course</label>
+                <select id="vidUploadCourse" class="select"></select>
+                <label class="field-label" for="vidUploadTier">Membership Eligibility</label>
+                <select id="vidUploadTier" class="select"><option value="BASIC">BASIC</option><option value="STANDARD">STANDARD</option><option value="NOBEL">NOBEL</option><option value="SUPREME">SUPREME</option></select>
+              </div>
+            </div>
+            <label class="field-label" for="vidFileInput">Select Video File (MP4, WebM, MOV)</label>
+            <input id="vidFileInput" class="input" type="file" accept="video/*" />
+            <div class="progress-track" style="margin:12px 0;"><div id="vidUploadProgress" class="progress-fill" style="width:0%;"></div></div>
+            <button type="button" class="btn-primary" id="vidUploadSaveBtn">Save Private Video Draft</button>
+          </div>
+          <div class="card" style="margin-bottom:18px;">
+            <h3>Video Library &amp; Publishing Pipeline</h3>
+            <div id="adminVideosList" class="list-stack" style="margin-top:12px;"></div>
+          </div>
+          <div class="card card-gold-border">
+            <h3>Teacher Video Approval Queue</h3>
+            <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 10px;">Teachers without direct publish permission submit lesson drafts here. Students cannot see videos until approved and published.</p>
+            <div id="adminVideoApprovalsHost" class="list-stack"></div>
+          </div>
+        </div>
+
+        <!-- 6. Video Recording Studio (Real Camera + Mic MediaRecorder) -->
+        <div id="admin-video-studio" class="admin-panel">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <h3>Video Recording Studio (Camera + Microphone)</h3>
+              <span id="vidRecBadge" class="badge">IDLE</span>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 12px;">Record directly using your device camera &amp; mic. Recordings are saved strictly as private <strong>DRAFT</strong> items until you publish them in Video Management.</p>
+            <video id="vidLivePreview" class="media-preview-box" muted playsinline controls></video>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;">
+              <button type="button" class="btn-outline btn-sm" id="vidEnableCamBtn">Enable Camera &amp; Mic</button>
+              <button type="button" class="btn-primary btn-sm" id="vidStartRecBtn" disabled>● Start Recording</button>
+              <button type="button" class="btn-outline btn-sm" id="vidPauseRecBtn" disabled>Pause</button>
+              <button type="button" class="btn-outline btn-danger btn-sm" id="vidStopRecBtn" disabled>Stop</button>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <input id="vidRecTitle" class="input" type="text" placeholder="Recording title" />
+              <select id="vidRecTier" class="select"><option value="BASIC">BASIC</option><option value="STANDARD">STANDARD</option><option value="NOBEL">NOBEL</option><option value="SUPREME">SUPREME</option></select>
+            </div>
+            <button type="button" class="btn-primary" id="vidSaveRecDraftBtn" style="margin-top:12px;" disabled>Save Recording as Private DRAFT</button>
+          </div>
+        </div>
+
+        <!-- 7. Music Recording Studio (Real Microphone Recording + Audio Upload) -->
+        <div id="admin-music-studio" class="admin-panel">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <h3>Music Recording Studio</h3>
+              <span id="audRecBadge" class="badge">IDLE</span>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 12px;">Record original songs, vocals, acoustic/electric guitar performances, or upload existing audio files. Every new recording saves as a private <strong>DRAFT</strong>.</p>
+            <audio id="audPreviewPlayer" controls style="width:100%;margin-bottom:12px;"></audio>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <button type="button" class="btn-primary btn-sm" id="audStartRecBtn">● Start Mic Recording</button>
+              <button type="button" class="btn-outline btn-sm" id="audPauseRecBtn" disabled>Pause</button>
+              <button type="button" class="btn-outline btn-danger btn-sm" id="audStopRecBtn" disabled>Stop</button>
+            </div>
+            <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+              <input id="songTitleInput" class="input" type="text" placeholder="Song / Performance title" />
+              <input id="songArtistInput" class="input" type="text" placeholder="Artist name" value="Resident Guitarist" />
+            </div>
+            <label class="field-label" for="songFileInput">Or Upload Existing Audio File (MP3, WAV, M4A, WebM, OGG)</label>
+            <input id="songFileInput" class="input" type="file" accept="audio/*" />
+            <button type="button" class="btn-primary" id="songSaveDraftBtn" style="margin-top:12px;">Save Private Song DRAFT</button>
+          </div>
+        </div>
+
+        <!-- 8. Recorded Songs Management -->
+        <div id="admin-songs" class="admin-panel">
+          <div class="card">
+            <h3>Recorded Songs Manager (Controls THE MUSIC STUDIO)</h3>
+            <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 12px;">Only songs marked <strong>PUBLISHED</strong> appear publicly in THE MUSIC STUDIO.</p>
+            <div id="adminSongsList" class="list-stack"></div>
+          </div>
+        </div>
+
+        <!-- 9. Live Classes -->
+        <div id="admin-live" class="admin-panel grid-2">
+          <div class="card">
+            <h3>Schedule Live Class</h3>
+            <label class="field-label" for="admLiveTitle">Class Title</label>
+            <input id="admLiveTitle" class="input" type="text" placeholder="e.g. Electric Lead Masterclass" />
+            <label class="field-label" for="admLiveDesc">Description</label>
+            <input id="admLiveDesc" class="input" type="text" placeholder="What students will learn" />
+            <div class="grid-2" style="gap:10px;">
+              <div><label class="field-label" for="admLiveDate">Date</label><input id="admLiveDate" class="input" type="date" /></div>
+              <div><label class="field-label" for="admLiveTime">Start Time</label><input id="admLiveTime" class="input" type="time" value="19:00" /></div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label" for="admLiveTier">Eligible Tier</label>
+                <select id="admLiveTier" class="select"><option value="NOBEL">NOBEL (2/wk)</option><option value="SUPREME">SUPREME (3/wk)</option></select>
+              </div>
+              <div>
+                <label class="field-label" for="admLiveProvider">Delivery Option</label>
+                <select id="admLiveProvider" class="select"><option value="ZOOM">Option A: Zoom</option><option value="IN_APP">Option B: In-App Broadcast</option></select>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div><label class="field-label" for="admLiveDur">Duration (min)</label><input id="admLiveDur" class="input" type="number" min="15" max="240" value="60" /></div>
+              <div><label class="field-label" for="admLiveSeats">Max Capacity (up to 2,000)</label><input id="admLiveSeats" class="input" type="number" min="1" max="2000" value="200" /></div>
+            </div>
+            <label class="field-label" for="admLiveZoomUrl">Authorized Zoom Join URL (optional)</label>
+            <input id="admLiveZoomUrl" class="input" type="url" placeholder="https://zoom.us/j/... (leave blank if unscheduled)" />
+            <button type="button" class="btn-primary btn-full" id="admAddLiveBtn" style="margin-top:14px;">+ CREATE LIVE CLASS</button>
+          </div>
+          <div class="card">
+            <h3>Scheduled Classes &amp; Status Controls</h3>
+            <div id="adminLiveList" class="list-stack" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- 10. Zoom Integration -->
+        <div id="admin-zoom" class="admin-panel">
+          <div class="card card-gold-border">
+            <h3>Zoom Integration Status</h3>
+            <p id="zoomStatusText" style="color:var(--text-secondary);font-size:14px;">Checking server configuration…</p>
+            <p style="color:var(--text-secondary);font-size:13px;margin:8px 0 0;">Required server-side environment variables: <code>ZOOM_ACCOUNT_ID</code>, <code>ZOOM_CLIENT_ID</code>, <code>ZOOM_CLIENT_SECRET</code>. API credentials and private meeting passwords are never exposed to client code. Verify your Zoom plan's real participant cap before scheduling 2,000-seat classes.</p>
+          </div>
+        </div>
+
+        <!-- 11. WhatsApp Notifications -->
+        <div id="admin-whatsapp" class="admin-panel">
+          <div class="card card-gold-border" style="margin-bottom:16px;">
+            <h3>Official WhatsApp Business Notifications</h3>
+            <p id="waStatusText" style="color:var(--text-secondary);font-size:13.5px;margin:4px 0 12px;">Checking server configuration… No unofficial WhatsApp Web automation is used.</p>
+            <div class="grid-2" style="gap:12px;">
+              <div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:10px;">
+                  <input type="checkbox" id="waAutoToggle" checked style="accent-color:var(--neon);width:18px;height:18px;" />
+                  Enable automatic reminders
+                </label>
+                <label class="field-label" for="waLeadMinutes">Reminder Lead Time (minutes — default 240 = 4 hours)</label>
+                <input id="waLeadMinutes" class="input" type="number" min="15" max="1440" value="240" />
+              </div>
+              <div>
+                <label class="field-label" for="waReminderTpl">4-Hour Reminder Template</label>
+                <textarea id="waReminderTpl" class="textarea" rows="3"></textarea>
+                <label class="field-label" for="waLiveStartTpl">Live-Class Start Template</label>
+                <textarea id="waLiveStartTpl" class="textarea" rows="2"></textarea>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+              <button type="button" class="btn-primary btn-sm" id="saveWaSettingsBtn">Save Template Settings</button>
+              <button type="button" class="btn-outline btn-sm" id="waTestNoticeBtn">Send Test (Requires API Credentials)</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Notification Delivery Log</h3>
+            <div id="waLogsList" class="list-stack" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <!-- 12. Payments -->
+        <div id="admin-payments" class="admin-panel">
+          <div class="card">
+            <h3>Razorpay Payments &amp; Webhook Verification</h3>
+            <p id="razorpayStatusText" style="color:var(--text-secondary);font-size:14px;">Checking server configuration…</p>
+            <p style="color:var(--text-secondary);font-size:13px;margin:8px 0 0;">Verified Revenue: <strong style="color:var(--gold);">₹0</strong> (no verified server webhooks in static preview). Existing BASIC ₹499 subscribers require approved migration notice before moving to ₹599/month.</p>
+          </div>
+        </div>
+
+        <!-- 13. Practice Tools -->
+        <div id="admin-practice" class="admin-panel">
+          <div class="card">
+            <h3>Practice Studio Configuration</h3>
+            <p style="color:var(--text-secondary);font-size:14px;">Active verified chords: <strong>54</strong> (all 7 Major, 7 Minor, 7 Dominant 7th, 7 Major 7th, 7 Minor 7th, Sus, Power, Barre, Dim/Aug &amp; Extended). Metronome supports 4/4, 3/4, 2/4, 6/8, 12/8 &amp; custom signatures with lookahead Web Audio scheduling.</p>
+            <button type="button" class="btn-primary btn-sm" data-nav="studio">Open Practice Studio</button>
+          </div>
+        </div>
+
+        <!-- 14. Settings -->
+        <div id="admin-settings" class="admin-panel">
+          <div class="card" style="max-width:680px;">
+            <h3>Editable Website Settings</h3>
+            <label class="field-label" for="setHeroHeading">Homepage Heading</label>
+            <input id="setHeroHeading" class="input" type="text" />
+            <label class="field-label" for="setHeroSubtitle">Homepage Subtitle</label>
+            <input id="setHeroSubtitle" class="input" type="text" />
+            <label class="field-label" for="setInstructorName">Instructor Name</label>
+            <input id="setInstructorName" class="input" type="text" />
+            <label class="field-label" for="setInstructorBio">Instructor Bio</label>
+            <textarea id="setInstructorBio" class="textarea" rows="3"></textarea>
+            <label class="field-label" for="setSupremeDuration">SUPREME Live-Class Duration Notice</label>
+            <input id="setSupremeDuration" class="input" type="text" />
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="saveSettingsBtn" style="flex:1;">SAVE SETTINGS</button>
+              <button type="button" class="btn-outline btn-danger" id="resetDemoBtn">Reset Local Preview</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 15. Security -->
+        <div id="admin-security" class="admin-panel">
+          <div class="card card-gold-border" style="max-width:560px;">
+            <h3>Admin Security &amp; Password Change</h3>
+            <p style="color:var(--text-secondary);font-size:13px;margin:6px 0 14px;">Passwords are hashed &amp; verified exclusively by your trusted auth provider (Supabase Auth). Submitting this form requires an active server session and verifies your current password before changing credentials and revoking other sessions.</p>
+            <form id="adminChangePasswordForm">
+              <label class="field-label" for="secCurrPwd">Current Password</label>
+              <input id="secCurrPwd" class="input" type="password" autocomplete="current-password" required />
+              <label class="field-label" for="secNewPwd">New Password (min 10 characters)</label>
+              <input id="secNewPwd" class="input" type="password" autocomplete="new-password" minlength="10" required />
+              <label class="field-label" for="secConfPwd">Confirm New Password</label>
+              <input id="secConfPwd" class="input" type="password" autocomplete="new-password" minlength="10" required />
+              <button type="submit" class="btn-primary btn-full" style="margin-top:14px;">CHANGE PASSWORD</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 16. STUDENT MANAGEMENT -->
+        <div id="admin-student-management" class="admin-panel">
+          <div id="adminStudentMgmtHost"></div>
+        </div>
+
+        <!-- 17. Community Chat Moderation & Announcements -->
+        <div id="admin-community-mgmt" class="admin-panel">
+          <div id="adminCommunityMgmtHost"></div>
+        </div>
+
+        <!-- 18. SUPER ADMIN STAFF MANAGEMENT -->
+        <div id="admin-staff-mgmt" class="admin-panel">
+          <div id="adminStaffMgmtHost"></div>
+        </div>
+
+        <!-- 19. COUPON MANAGEMENT (100% guarded for SUPER_ADMIN) -->
+        <div id="admin-coupons" class="admin-panel">
+          <div id="adminCouponsHost"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div style="font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:0.06em;color:#fff;">GUITARVERSE ACADEMY</div>
+    <div class="footer-links">
+      <button type="button" data-nav="home">Home</button>
+      <button type="button" data-nav="courses">Courses</button>
+      <button type="button" data-nav="memberships">Memberships</button>
+      <button type="button" data-nav="live">Live Classes</button>
+      <button type="button" data-nav="music">Music Studio</button>
+      <button type="button" data-nav="community">Community</button>
+      <button type="button" data-nav="studio">Practice Tools</button>
+      <button type="button" data-nav="portfolio">Portfolio</button>
+      <button type="button" data-nav="contact">Contact</button>
+      <button type="button" data-nav="profile">Profile</button>
+      <button type="button" data-nav="auth">Login / Sign Up</button>
+      <button type="button" data-nav="dashboard">Dashboard</button>
+      <button type="button" data-nav="admin">Admin</button>
+    </div>
+    <div>Zero-build Vercel deployment · Payments, Auth, Zoom, WhatsApp, Live Broadcast &amp; Cloud Storage activate only after server credentials are configured.</div>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
