@@ -614,10 +614,21 @@ function buildPlanCard(tierKey, expanded = false) {
     : t.liveNote;
 
   return `
-    <article class="card ${t.isSupreme ? "card-supreme" : ""}" style="display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge badge-${escapeHtml(t.name)}">${escapeHtml(t.name)}</span>
-        <span class="badge">${escapeHtml(t.level)}</span>
+    <article class="card plan-card ${t.isSupreme ? "card-supreme" : ""}">
+      <div class="plan-cover-wrap ${t.isSupreme ? "is-supreme" : ""}">
+        <img
+          src="${escapeHtml(t.coverImage)}"
+          alt="${escapeHtml(t.coverAlt || `${t.name} membership guitar`)}"
+          class="plan-cover-img"
+          style="object-position:${escapeHtml(t.coverPosition || "50% 50%")};"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="plan-cover-overlay"></div>
+        <div class="plan-cover-badges">
+          <span class="badge badge-${escapeHtml(t.name)}">${escapeHtml(t.name)}</span>
+          <span class="badge">${escapeHtml(t.level)}</span>
+        </div>
       </div>
       <div>
         <div style="font-family:var(--font-display);font-size:34px;font-weight:700;${t.isSupreme ? "color:var(--gold);" : ""}">${escapeHtml(t.price)}</div>
@@ -936,6 +947,17 @@ function openCheckoutModal(tierKey) {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
       <span class="badge badge-${escapeHtml(t.name)}">CHECKOUT PREVIEW · ${escapeHtml(t.name)}</span>
       <button type="button" class="btn-outline btn-sm" data-close-modal>✕</button>
+    </div>
+    <div class="plan-cover-wrap checkout-plan-cover ${t.isSupreme ? "is-supreme" : ""}">
+      <img
+        src="${escapeHtml(t.coverImage)}"
+        alt="${escapeHtml(t.coverAlt || `${t.name} membership guitar`)}"
+        class="plan-cover-img"
+        style="object-position:${escapeHtml(t.coverPosition || "50% 50%")};"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="plan-cover-overlay"></div>
     </div>
     <h2>${escapeHtml(t.name)} — ${escapeHtml(t.price)} <small style="color:var(--text-secondary);font-size:15px;">${escapeHtml(t.billing)}</small></h2>
     <p style="color:var(--text-secondary);font-size:13.5px;margin:8px 0 14px;">
@@ -1635,6 +1657,26 @@ function renderDashboard() {
   const dashAvatar = byId("dashUserAvatar");
   if (dashAvatar) dashAvatar.innerHTML = getUserAvatarHtml(state, 58, state.previewTier === "SUPREME" ? "#f5c542" : "#bf40ff");
   if (byId("dashTierText")) byId("dashTierText").textContent = state.previewTier;
+  const dashMemCover = byId("dashMembershipCover");
+  if (dashMemCover) {
+    const activeTier = TIERS[state.previewTier] || TIERS.BASIC;
+    dashMemCover.className = `plan-cover-wrap dash-tier-cover ${activeTier.isSupreme ? "is-supreme" : ""}`;
+    dashMemCover.innerHTML = `
+      <img
+        src="${escapeHtml(activeTier.coverImage)}"
+        alt="${escapeHtml(activeTier.coverAlt)}"
+        class="plan-cover-img"
+        style="object-position:${escapeHtml(activeTier.coverPosition || "50% 50%")};"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="plan-cover-overlay"></div>
+      <div class="plan-cover-badges">
+        <span class="badge badge-${escapeHtml(activeTier.name)}">${escapeHtml(activeTier.name)}</span>
+        <span class="badge">${escapeHtml(activeTier.price)} ${escapeHtml(activeTier.billing)}</span>
+      </div>
+    `;
+  }
   if (byId("dashLessonsText")) byId("dashLessonsText").textContent = String(state.completedLessons.length);
   if (byId("dashPracticeText")) byId("dashPracticeText").textContent = `${totalMins} min`;
   if (byId("dashSeatsText")) byId("dashSeatsText").textContent = String(state.reservedClasses.length);
