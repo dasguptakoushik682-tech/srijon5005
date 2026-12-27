@@ -59,8 +59,14 @@ import {
   restoreVerifiedSession,
   onAuthStateChange,
   changePasswordSupabase,
+  getAccessToken,
   signOutSupabase
 } from "/supabaseClient.js";
+
+import {
+  createAdminMediaController,
+  getMediaPermissions
+} from "/adminMedia.js";
 
 // ---------- Safe Helpers ----------
 function escapeHtml(value) {
@@ -179,20 +185,7 @@ let timerInterval = null;
 let tapTimes = [];
 let metronome = null;
 
-// Video & Audio Recording state
-let vidStream = null;
-let vidRecorder = null;
-let vidChunks = [];
-let vidRecordedBlob = null;
-let vidPreviewUrl = null;
-let vidRecState = "IDLE";
-
-let audStream = null;
-let audRecorder = null;
-let audChunks = [];
-let audRecordedBlob = null;
-let audPreviewUrl = null;
-let audRecState = "IDLE";
+let adminMedia = null;
 
 // ---------- Persistence ----------
 function loadState() {
@@ -471,6 +464,7 @@ function renderServerStatus() {
         : `No default administrator password exists in frontend code. Configure <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and a verified <code>staff_accounts</code> row on the server for production password auth.`;
   }
   updateAdminModeLabels();
+  adminMedia?.updateCloudAndPermissionUi();
 }
 
 // ---------- Routing ----------
@@ -483,8 +477,26 @@ function resolveRoute(pathname) {
   return "home";
 }
 
+function openAdminTab(tab) {
+  if (adminMedia) {
+    if (tab !== "video-studio") adminMedia.releaseVideoCamera();
+    if (tab !== "music-studio") adminMedia.releaseAudioMic();
+    if (tab !== "live") adminMedia.releaseLiveCamera();
+  }
+  document.querySelectorAll("#adminTabs .chip").forEach((c) => {
+    c.classList.toggle("active", c.getAttribute("data-admin-tab") === tab);
+  });
+  document.querySelectorAll(".admin-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `admin-${tab}`);
+  });
+  adminMedia?.updateCloudAndPermissionUi();
+}
+
 function navigateTo(view, pushHistory = true) {
   const target = ROUTE_ALIASES[view] || (VALID_VIEWS.includes(view) ? view : "home");
+  if (currentView === "admin" && target !== "admin") {
+    adminMedia?.releaseAllStreams();
+  }
   currentView = target;
 
   document.querySelectorAll(".view").forEach((s) => {
@@ -1707,6 +1719,7 @@ function renderAdmin() {
   renderAdminCommunityMgmt(getProfileCommunityCtx());
   renderStaffManagement(getProfileCommunityCtx());
   renderAdminCouponsPanel(getProfileCommunityCtx());
+  adminMedia?.updateCloudAndPermissionUi();
 }
 
 function renderAdminCourses() {
@@ -1785,9 +1798,13 @@ function renderAdminVideos() {
     return;
   }
 
+  const perms = getMediaPermissions(serverAuth, state);
   host.innerHTML = state.videos.map((v) => {
-    const canPublish = v.status === "DRAFT" || v.status === "READY" || v.status === "UNPUBLISHED";
+    const canPublish = ["DRAFT", "READY", "PENDING_APPROVAL", "UNPUBLISHED"].includes(v.status);
     const isPub = v.status === "PUBLISHED";
+    const storageBadge = v.storageMode === "CLOUDFLARE_STREAM"
+      ? `<span class="badge badge-ok">CLOUDFLARE STREAM</span>`
+      : `<span class="badge badge-warn">LOCAL DRAFT ONLY</span>`;
     return `
       <div class="card list-row" style="align-items:flex-start;">
         <div style="min-width:200px;flex:1;">
@@ -1795,16 +1812,18 @@ function renderAdminVideos() {
             <strong>${escapeHtml(v.title)}</strong>
             <span class="badge badge-${escapeHtml(v.status)}">${escapeHtml(v.status)}</span>
             <span class="badge badge-${escapeHtml(v.tier)}">${escapeHtml(v.tier)}</span>
+            ${storageBadge}
           </div>
           <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(v.desc || "Private video draft")}</div>
-          <div class="meta-line">${escapeHtml(formatBytes(v.size))} · ${escapeHtml(v.mime || "video")} · Created ${escapeHtml(v.createdAt)}</div>
+          <div class="meta-line">${escapeHtml(formatBytes(v.size))} · ${escapeHtml(v.mime || "video")} · Created ${escapeHtml(v.createdAt)}${v.errorMessage ? ` · Error: ${escapeHtml(v.errorMessage)}` : ""}</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn-outline btn-sm" data-vid-preview="${escapeHtml(v.id)}">Preview</button>
           ${v.status === "DRAFT" ? `<button type="button" class="btn-outline btn-sm" data-vid-ready="${escapeHtml(v.id)}">Mark READY</button>` : ""}
-          ${canPublish ? `<button type="button" class="btn-primary btn-sm" data-vid-publish="${escapeHtml(v.id)}">Publish</button>` : ""}
-          ${isPub ? `<button type="button" class="btn-outline btn-sm" data-vid-unpub="${escapeHtml(v.id)}">Unpublish</button>` : ""}
-          <button type="button" class="btn-outline btn-danger btn-sm" data-vid-del="${escapeHtml(v.id)}">Delete</button>
+          ${canPublish && !perms.canPublishVideo ? `<button type="button" class="btn-outline btn-sm" data-vid-submit-app="${escapeHtml(v.id)}">Submit for Approval</button>` : ""}
+          ${canPublish && perms.canPublishVideo ? `<button type="button" class="btn-primary btn-sm" data-vid-publish="${escapeHtml(v.id)}">Publish</button>` : ""}
+          ${isPub && perms.canPublishVideo ? `<button type="button" class="btn-outline btn-sm" data-vid-unpub="${escapeHtml(v.id)}">Unpublish</button>` : ""}
+          ${perms.canDeleteVideo ? `<button type="button" class="btn-outline btn-danger btn-sm" data-vid-del="${escapeHtml(v.id)}">Delete</button>` : ""}
         </div>
       </div>
     `;
@@ -1826,8 +1845,36 @@ function renderAdminVideos() {
       showToast("Video marked READY (still hidden from students).");
     });
   });
+  host.querySelectorAll("[data-vid-submit-app]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const v = state.videos.find((x) => x.id === b.getAttribute("data-vid-submit-app"));
+      if (!v) return;
+      v.status = "PENDING_APPROVAL";
+      state.videoApprovals = Array.isArray(state.videoApprovals) ? state.videoApprovals : [];
+      if (!state.videoApprovals.some((a) => a.videoId === v.id && a.status === "PENDING")) {
+        state.videoApprovals.unshift({
+          id: safeId("vap"),
+          videoId: v.id,
+          title: v.title,
+          courseId: v.courseId,
+          tier: v.tier,
+          submittedBy: serverAuth.active ? (serverAuth.fullName || serverAuth.email) : (state.profileName || "Teacher"),
+          submittedAt: new Date().toLocaleString(),
+          notes: "Submitted from Video Management awaiting admin approval.",
+          status: "PENDING"
+        });
+      }
+      saveState();
+      renderAdmin();
+      showToast(`"${v.title}" submitted for approval (private until approved).`);
+    });
+  });
   host.querySelectorAll("[data-vid-publish]").forEach((b) => {
     b.addEventListener("click", () => {
+      if (!getMediaPermissions(serverAuth, state).canPublishVideo) {
+        showToast("Permission denied: publish_videos permission required.", true);
+        return;
+      }
       const v = state.videos.find((x) => x.id === b.getAttribute("data-vid-publish"));
       if (!v) return;
       v.status = "PUBLISHED";
@@ -1840,6 +1887,10 @@ function renderAdminVideos() {
   });
   host.querySelectorAll("[data-vid-unpub]").forEach((b) => {
     b.addEventListener("click", () => {
+      if (!getMediaPermissions(serverAuth, state).canPublishVideo) {
+        showToast("Permission denied: publish_videos permission required.", true);
+        return;
+      }
       const v = state.videos.find((x) => x.id === b.getAttribute("data-vid-unpub"));
       if (!v) return;
       v.status = "UNPUBLISHED";
@@ -1851,6 +1902,10 @@ function renderAdminVideos() {
   });
   host.querySelectorAll("[data-vid-del]").forEach((b) => {
     b.addEventListener("click", () => {
+      if (!getMediaPermissions(serverAuth, state).canDeleteVideo) {
+        showToast("Permission denied: delete_videos permission required.", true);
+        return;
+      }
       const v = state.videos.find((x) => x.id === b.getAttribute("data-vid-del"));
       if (!v) return;
       openConfirmModal({
@@ -1877,22 +1932,26 @@ function renderAdminSongs() {
     return;
   }
 
+  const perms = getMediaPermissions(serverAuth, state);
   host.innerHTML = state.songs.map((s) => `
     <div class="card list-row" style="align-items:flex-start;">
       <div style="min-width:200px;flex:1;">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
           <strong>${escapeHtml(s.title)}</strong>
           <span class="badge badge-${escapeHtml(s.status)}">${escapeHtml(s.status)}</span>
+          <span class="badge badge-warn">LOCAL DRAFT</span>
         </div>
         <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(s.artist || "Resident Guitarist")}</div>
         <div class="meta-line">${escapeHtml(formatBytes(s.size))} · Created ${escapeHtml(s.createdAt)}</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn-outline btn-sm" data-song-preview="${escapeHtml(s.id)}">Preview</button>
-        ${s.status !== "PUBLISHED"
+        ${s.status !== "PUBLISHED" && perms.canPublishSong
           ? `<button type="button" class="btn-primary btn-sm" data-song-pub="${escapeHtml(s.id)}">Publish</button>`
-          : `<button type="button" class="btn-outline btn-sm" data-song-unpub="${escapeHtml(s.id)}">Unpublish</button>`}
-        <button type="button" class="btn-outline btn-danger btn-sm" data-song-del="${escapeHtml(s.id)}">Delete</button>
+          : s.status === "PUBLISHED" && perms.canPublishSong
+            ? `<button type="button" class="btn-outline btn-sm" data-song-unpub="${escapeHtml(s.id)}">Unpublish</button>`
+            : ""}
+        ${perms.canDeleteSong ? `<button type="button" class="btn-outline btn-danger btn-sm" data-song-del="${escapeHtml(s.id)}">Delete</button>` : ""}
       </div>
     </div>
   `).join("");
@@ -1905,6 +1964,10 @@ function renderAdminSongs() {
   });
   host.querySelectorAll("[data-song-pub]").forEach((b) => {
     b.addEventListener("click", () => {
+      if (!getMediaPermissions(serverAuth, state).canPublishSong) {
+        showToast("Permission denied: publish_songs permission required.", true);
+        return;
+      }
       const s = state.songs.find((x) => x.id === b.getAttribute("data-song-pub"));
       if (!s) return;
       s.status = "PUBLISHED";
@@ -1917,6 +1980,10 @@ function renderAdminSongs() {
   });
   host.querySelectorAll("[data-song-unpub]").forEach((b) => {
     b.addEventListener("click", () => {
+      if (!getMediaPermissions(serverAuth, state).canPublishSong) {
+        showToast("Permission denied: publish_songs permission required.", true);
+        return;
+      }
       const s = state.songs.find((x) => x.id === b.getAttribute("data-song-unpub"));
       if (!s) return;
       s.status = "UNPUBLISHED";
@@ -1928,6 +1995,10 @@ function renderAdminSongs() {
   });
   host.querySelectorAll("[data-song-del]").forEach((b) => {
     b.addEventListener("click", () => {
+      if (!getMediaPermissions(serverAuth, state).canDeleteSong) {
+        showToast("Permission denied: delete permission required.", true);
+        return;
+      }
       const s = state.songs.find((x) => x.id === b.getAttribute("data-song-del"));
       if (!s) return;
       openConfirmModal({
@@ -1951,6 +2022,7 @@ function renderAdminLive() {
   if (!host) return;
   if (!state.liveClasses.length) {
     host.innerHTML = `<div style="color:var(--text-secondary);font-size:13px;">No live classes scheduled.</div>`;
+    adminMedia?.updateCloudAndPermissionUi();
     return;
   }
 
@@ -1960,7 +2032,7 @@ function renderAdminLive() {
         <strong>${escapeHtml(lc.title)}</strong>
         <span class="badge badge-${escapeHtml(lc.status)}">${escapeHtml(lc.status)}</span>
       </div>
-      <div class="meta-line" style="margin-bottom:10px;">${escapeHtml(lc.date)} · ${escapeHtml(lc.time)} · ${escapeHtml(lc.tier)} · ${escapeHtml(lc.provider)} · Cap ${escapeHtml(lc.max)}</div>
+      <div class="meta-line" style="margin-bottom:10px;">${escapeHtml(lc.date)} · ${escapeHtml(lc.time)} · ${escapeHtml(lc.tier)} · ${escapeHtml(lc.provider)} · Target Cap ${escapeHtml(lc.max)}</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select class="select" style="width:auto;min-width:160px;padding:7px 10px;font-size:12.5px;" data-live-status="${escapeHtml(lc.id)}" aria-label="Status for ${escapeHtml(lc.title)}">
           ${LIVE_STATUSES.map((st) => `<option value="${st}" ${lc.status === st ? "selected" : ""}>${st}</option>`).join("")}
@@ -1974,6 +2046,11 @@ function renderAdminLive() {
     sel.addEventListener("change", () => {
       const lc = state.liveClasses.find((x) => x.id === sel.getAttribute("data-live-status"));
       if (!lc) return;
+      if (sel.value === "LIVE" && !serverConfig.liveStreaming.configured) {
+        sel.value = lc.status;
+        showToast("Live broadcasting requires streaming service configuration.", true);
+        return;
+      }
       lc.status = sel.value;
       saveState();
       renderAdminLive();
@@ -2034,266 +2111,8 @@ function renderAdminSettings() {
   if (byId("setSupremeDuration")) byId("setSupremeDuration").value = state.supremeDuration;
 }
 
-// ---------- Recording Studio Controls ----------
-function setRecBadge(id, text, pulsing = false) {
-  const el = byId(id);
-  if (!el) return;
-  el.innerHTML = pulsing ? `<span class="rec-dot"></span> ${escapeHtml(text)}` : escapeHtml(text);
-}
-
-function bindVideoStudio() {
-  const preview = byId("vidLivePreview");
-  const enableBtn = byId("vidEnableCamBtn");
-  const startBtn = byId("vidStartRecBtn");
-  const pauseBtn = byId("vidPauseRecBtn");
-  const stopBtn = byId("vidStopRecBtn");
-  const saveBtn = byId("vidSaveRecDraftBtn");
-
-  enableBtn?.addEventListener("click", async () => {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast("Camera recording is not supported in this browser.", true);
-      return;
-    }
-    try {
-      vidStream?.getTracks().forEach((t) => t.stop());
-      vidStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      if (preview) {
-        preview.src = "";
-        preview.srcObject = vidStream;
-        preview.muted = true;
-        await preview.play().catch(() => {});
-      }
-      if (startBtn) startBtn.disabled = false;
-      setRecBadge("vidRecBadge", "CAMERA READY", false);
-      showToast("Camera & microphone ready.");
-    } catch {
-      showToast("Camera/microphone permission was denied or unavailable.", true);
-    }
-  });
-
-  startBtn?.addEventListener("click", () => {
-    if (!vidStream || !window.MediaRecorder) {
-      showToast("Enable camera first or use a browser supporting MediaRecorder.", true);
-      return;
-    }
-    try {
-      const mime = pickSupportedMime(["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]);
-      vidChunks = [];
-      vidRecordedBlob = null;
-      vidRecorder = new MediaRecorder(vidStream, mime ? { mimeType: mime } : undefined);
-      vidRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) vidChunks.push(e.data);
-      };
-      vidRecorder.onstop = () => {
-        const blobType = vidRecorder.mimeType || mime || "video/webm";
-        vidRecordedBlob = new Blob(vidChunks, { type: blobType });
-        if (vidRecordedBlob.size > MAX_VIDEO_BYTES) {
-          vidRecordedBlob = null;
-          showToast(`Recording exceeds ${formatBytes(MAX_VIDEO_BYTES)} local draft limit.`, true);
-          return;
-        }
-        if (vidPreviewUrl) revokeObjectUrl(vidPreviewUrl);
-        vidPreviewUrl = trackObjectUrl(vidRecordedBlob);
-        if (preview) {
-          preview.srcObject = null;
-          preview.muted = false;
-          preview.src = vidPreviewUrl;
-        }
-        if (saveBtn) saveBtn.disabled = false;
-        setRecBadge("vidRecBadge", `DRAFT READY (${formatBytes(vidRecordedBlob.size)})`, false);
-      };
-      vidRecorder.start(500);
-      vidRecState = "RECORDING";
-      if (startBtn) startBtn.disabled = true;
-      if (pauseBtn) { pauseBtn.disabled = false; pauseBtn.textContent = "Pause"; }
-      if (stopBtn) stopBtn.disabled = false;
-      if (saveBtn) saveBtn.disabled = true;
-      setRecBadge("vidRecBadge", "RECORDING", true);
-    } catch {
-      showToast("Could not start video recording.", true);
-    }
-  });
-
-  pauseBtn?.addEventListener("click", () => {
-    if (!vidRecorder) return;
-    if (vidRecState === "RECORDING") {
-      vidRecorder.pause();
-      vidRecState = "PAUSED";
-      pauseBtn.textContent = "Resume";
-      setRecBadge("vidRecBadge", "PAUSED", false);
-    } else if (vidRecState === "PAUSED") {
-      vidRecorder.resume();
-      vidRecState = "RECORDING";
-      pauseBtn.textContent = "Pause";
-      setRecBadge("vidRecBadge", "RECORDING", true);
-    }
-  });
-
-  stopBtn?.addEventListener("click", () => {
-    if (vidRecorder && vidRecorder.state !== "inactive") vidRecorder.stop();
-    vidStream?.getTracks().forEach((t) => t.stop());
-    vidStream = null;
-    vidRecState = "IDLE";
-    if (startBtn) startBtn.disabled = true;
-    if (pauseBtn) pauseBtn.disabled = true;
-    if (stopBtn) stopBtn.disabled = true;
-  });
-
-  saveBtn?.addEventListener("click", async () => {
-    if (!vidRecordedBlob) {
-      showToast("Record a video before saving.", true);
-      return;
-    }
-    const title = (byId("vidRecTitle")?.value || "").trim() || `Studio Recording ${new Date().toLocaleDateString()}`;
-    const tier = byId("vidRecTier")?.value || "BASIC";
-    const id = safeId("vid");
-    const blobKey = `media_${id}`;
-    try {
-      await putMediaBlob(blobKey, vidRecordedBlob);
-      state.videos.unshift({
-        id,
-        blobKey,
-        title,
-        desc: "Recorded in Video Recording Studio (local private draft).",
-        courseId: getAllCourses()[0]?.id || "c_ba",
-        tier,
-        status: "DRAFT",
-        size: vidRecordedBlob.size,
-        mime: vidRecordedBlob.type,
-        createdAt: new Date().toLocaleDateString()
-      });
-      saveState();
-      vidRecordedBlob = null;
-      if (byId("vidRecTitle")) byId("vidRecTitle").value = "";
-      saveBtn.disabled = true;
-      setRecBadge("vidRecBadge", "SAVED AS PRIVATE DRAFT", false);
-      renderAdmin();
-      showToast("Video saved strictly as a private DRAFT in Video Management.");
-    } catch (e) {
-      showToast(e.message || "Failed to store video draft.", true);
-    }
-  });
-}
-
-function bindMusicStudio() {
-  const player = byId("audPreviewPlayer");
-  const startBtn = byId("audStartRecBtn");
-  const pauseBtn = byId("audPauseRecBtn");
-  const stopBtn = byId("audStopRecBtn");
-  const saveBtn = byId("songSaveDraftBtn");
-  const fileInput = byId("songFileInput");
-
-  startBtn?.addEventListener("click", async () => {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast("Microphone recording is not supported in this browser.", true);
-      return;
-    }
-    try {
-      audStream?.getTracks().forEach((t) => t.stop());
-      audStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mime = pickSupportedMime(["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]);
-      audChunks = [];
-      audRecordedBlob = null;
-      audRecorder = new MediaRecorder(audStream, mime ? { mimeType: mime } : undefined);
-      audRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) audChunks.push(e.data);
-      };
-      audRecorder.onstop = () => {
-        const blobType = audRecorder.mimeType || mime || "audio/webm";
-        audRecordedBlob = new Blob(audChunks, { type: blobType });
-        if (audRecordedBlob.size > MAX_AUDIO_BYTES) {
-          audRecordedBlob = null;
-          showToast(`Audio exceeds ${formatBytes(MAX_AUDIO_BYTES)} local draft limit.`, true);
-          return;
-        }
-        if (audPreviewUrl) revokeObjectUrl(audPreviewUrl);
-        audPreviewUrl = trackObjectUrl(audRecordedBlob);
-        if (player) player.src = audPreviewUrl;
-        setRecBadge("audRecBadge", `DRAFT READY (${formatBytes(audRecordedBlob.size)})`, false);
-      };
-      audRecorder.start(400);
-      audRecState = "RECORDING";
-      startBtn.disabled = true;
-      if (pauseBtn) { pauseBtn.disabled = false; pauseBtn.textContent = "Pause"; }
-      if (stopBtn) stopBtn.disabled = false;
-      setRecBadge("audRecBadge", "RECORDING", true);
-    } catch {
-      showToast("Microphone permission was denied or unavailable.", true);
-    }
-  });
-
-  pauseBtn?.addEventListener("click", () => {
-    if (!audRecorder) return;
-    if (audRecState === "RECORDING") {
-      audRecorder.pause();
-      audRecState = "PAUSED";
-      pauseBtn.textContent = "Resume";
-      setRecBadge("audRecBadge", "PAUSED", false);
-    } else if (audRecState === "PAUSED") {
-      audRecorder.resume();
-      audRecState = "RECORDING";
-      pauseBtn.textContent = "Pause";
-      setRecBadge("audRecBadge", "RECORDING", true);
-    }
-  });
-
-  stopBtn?.addEventListener("click", () => {
-    if (audRecorder && audRecorder.state !== "inactive") audRecorder.stop();
-    audStream?.getTracks().forEach((t) => t.stop());
-    audStream = null;
-    audRecState = "IDLE";
-    if (startBtn) startBtn.disabled = false;
-    if (pauseBtn) pauseBtn.disabled = true;
-    if (stopBtn) stopBtn.disabled = true;
-  });
-
-  saveBtn?.addEventListener("click", async () => {
-    const file = fileInput?.files?.[0] || null;
-    let blob = audRecordedBlob;
-    if (file) {
-      if (!file.type.startsWith("audio/")) {
-        showToast("Please select a valid audio file (MP3, WAV, M4A, WebM, OGG).", true);
-        return;
-      }
-      if (file.size > MAX_AUDIO_BYTES) {
-        showToast(`Audio file exceeds ${formatBytes(MAX_AUDIO_BYTES)} local draft limit.`, true);
-        return;
-      }
-      blob = file;
-    }
-    if (!blob) {
-      showToast("Record microphone audio or select an audio file first.", true);
-      return;
-    }
-
-    const title = (byId("songTitleInput")?.value || "").trim() || (file ? file.name.replace(/\.[^.]+$/, "") : `Guitar Recording ${new Date().toLocaleDateString()}`);
-    const artist = (byId("songArtistInput")?.value || "").trim() || state.instructorName;
-    const id = safeId("song");
-    const blobKey = `media_${id}`;
-    try {
-      await putMediaBlob(blobKey, blob);
-      state.songs.unshift({
-        id,
-        blobKey,
-        title,
-        artist,
-        status: "DRAFT",
-        size: blob.size,
-        mime: blob.type || "audio/webm",
-        createdAt: new Date().toLocaleDateString()
-      });
-      saveState();
-      audRecordedBlob = null;
-      if (fileInput) fileInput.value = "";
-      if (byId("songTitleInput")) byId("songTitleInput").value = "";
-      setRecBadge("audRecBadge", "SAVED AS PRIVATE DRAFT", false);
-      renderAdmin();
-      showToast("Song saved as a private DRAFT. Publish it from Recorded Songs.");
-    } catch (e) {
-      showToast(e.message || "Failed to store audio draft.", true);
-    }
-  });
-}
+// Recording studios, gallery uploader, and live broadcast camera are now
+// managed by /public/adminMedia.js (createAdminMediaController).
 
 // ---------- Wire All Static Event Listeners ----------
 function bindEvents() {
@@ -2513,6 +2332,7 @@ function bindEvents() {
   });
 
   byId("dashSignOutBtn")?.addEventListener("click", async () => {
+    adminMedia?.releaseAllStreams();
     await signOutSupabase();
     setServerAuth(null);
     state.demoSignedIn = false;
@@ -2618,6 +2438,7 @@ function bindEvents() {
   });
 
   byId("adminLogoutBtn")?.addEventListener("click", async () => {
+    adminMedia?.releaseAllStreams();
     await signOutSupabase();
     setServerAuth(null);
     state.adminPreviewUnlocked = false;
@@ -2627,12 +2448,10 @@ function bindEvents() {
     showToast("Signed out of Admin Portal.");
   });
 
-  // Admin 15 Tabs
+  // Admin 19 Tabs
   document.querySelectorAll("#adminTabs [data-admin-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const tab = btn.getAttribute("data-admin-tab");
-      document.querySelectorAll("#adminTabs .chip").forEach((c) => c.classList.toggle("active", c === btn));
-      document.querySelectorAll(".admin-panel").forEach((p) => p.classList.toggle("active", p.id === `admin-${tab}`));
+      openAdminTab(btn.getAttribute("data-admin-tab"));
     });
   });
 
@@ -2665,59 +2484,7 @@ function bindEvents() {
     showToast("Course added locally.");
   });
 
-  // Admin Video File Upload (private DRAFT)
-  byId("vidUploadSaveBtn")?.addEventListener("click", async () => {
-    const fileInput = byId("vidFileInput");
-    const file = fileInput?.files?.[0];
-    if (!file) {
-      showToast("Select a video file first.", true);
-      return;
-    }
-    if (!file.type.startsWith("video/")) {
-      showToast("Invalid file type. Please choose MP4, WebM, or MOV video.", true);
-      return;
-    }
-    if (file.size > MAX_VIDEO_BYTES) {
-      showToast(`Video exceeds local draft limit (${formatBytes(MAX_VIDEO_BYTES)}).`, true);
-      return;
-    }
-
-    const title = (byId("vidUploadTitle")?.value || "").trim() || file.name.replace(/\.[^.]+$/, "");
-    const desc = (byId("vidUploadDesc")?.value || "").trim();
-    const courseId = byId("vidUploadCourse")?.value || getAllCourses()[0]?.id || "c_ba";
-    const tier = byId("vidUploadTier")?.value || "BASIC";
-    const bar = byId("vidUploadProgress");
-
-    if (bar) bar.style.width = "35%";
-    const id = safeId("vid");
-    const blobKey = `media_${id}`;
-    try {
-      await putMediaBlob(blobKey, file);
-      if (bar) bar.style.width = "100%";
-      state.videos.unshift({
-        id,
-        blobKey,
-        title,
-        desc,
-        courseId,
-        tier,
-        status: "DRAFT",
-        size: file.size,
-        mime: file.type,
-        createdAt: new Date().toLocaleDateString()
-      });
-      saveState();
-      if (fileInput) fileInput.value = "";
-      if (byId("vidUploadTitle")) byId("vidUploadTitle").value = "";
-      if (byId("vidUploadDesc")) byId("vidUploadDesc").value = "";
-      setTimeout(() => { if (bar) bar.style.width = "0%"; }, 800);
-      renderAdmin();
-      showToast("Video saved privately as DRAFT (hidden from students until published).");
-    } catch (e) {
-      if (bar) bar.style.width = "0%";
-      showToast(e.message || "Could not store video draft.", true);
-    }
-  });
+  // Gallery video uploader is handled by adminMedia.bindAll() in /public/adminMedia.js
 
   // Admin Create Live Class
   byId("admAddLiveBtn")?.addEventListener("click", () => {
@@ -2854,8 +2621,30 @@ function bindEvents() {
     else showToast("Password updated securely in Supabase Auth.");
   });
 
-  bindVideoStudio();
-  bindMusicStudio();
+  adminMedia = createAdminMediaController({
+    getState: () => state,
+    getServerAuth: () => serverAuth,
+    getServerConfig: () => serverConfig,
+    getAllCourses,
+    getAccessToken,
+    saveState,
+    renderAdmin,
+    renderAdminVideos,
+    renderAdminSongs,
+    renderAdminLive,
+    renderStudentPublishedVideos,
+    renderPublishedSongs,
+    renderLiveClasses,
+    renderVideoApprovalQueue,
+    getProfileCommunityCtx,
+    openAdminTab,
+    openConfirmModal,
+    showToast,
+    safeId,
+    trackObjectUrl,
+    revokeObjectUrl
+  });
+  adminMedia.bindAll();
 }
 
 // ---------- Boot ----------

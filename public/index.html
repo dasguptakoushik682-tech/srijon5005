@@ -581,7 +581,59 @@
             <h2>Admin Console</h2>
             <p>All 19 management sections. External actions (payments, Zoom API, WhatsApp Business API, cloud storage) stay blocked until server credentials are configured.</p>
           </div>
-          <button type="button" class="btn-outline btn-danger btn-sm" id="adminLogoutBtn">Lock / Logout Admin</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-primary btn-sm" id="jumpMediaStudioBtn">⚡ ADMIN MEDIA STUDIO</button>
+            <button type="button" class="btn-outline btn-danger btn-sm" id="adminLogoutBtn">Lock / Logout Admin</button>
+          </div>
+        </div>
+
+        <!-- PROMINENT ADMIN MEDIA STUDIO DASHBOARD -->
+        <div id="adminMediaStudioHub" class="card media-studio-hub">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div class="eyebrow" style="margin-bottom:2px;">Quick Production Hub · Desktop &amp; Mobile</div>
+              <h3 style="font-size:20px;">ADMIN MEDIA STUDIO</h3>
+            </div>
+            <span id="hubStorageBadge" class="badge badge-warn">Checking Cloud Storage…</span>
+          </div>
+          <p id="hubRoleNotice" style="color:var(--text-secondary);font-size:13px;margin:6px 0 0;">Record lessons, upload videos from your gallery, capture original songs, manage private drafts, or preview your live camera.</p>
+          <div class="media-studio-btn-grid">
+            <button type="button" class="media-studio-action-btn" id="hubBtnRecordVideo">
+              <span class="media-studio-action-icon">🎥</span>
+              <div>
+                <div class="media-studio-action-title">RECORD VIDEO LESSON</div>
+                <div class="media-studio-action-sub">Open camera &amp; mic studio</div>
+              </div>
+            </button>
+            <button type="button" class="media-studio-action-btn" id="hubBtnUploadVideo">
+              <span class="media-studio-action-icon">📲</span>
+              <div>
+                <div class="media-studio-action-title">UPLOAD VIDEO FROM GALLERY</div>
+                <div class="media-studio-action-sub">Pick from phone or PC</div>
+              </div>
+            </button>
+            <button type="button" class="media-studio-action-btn gold-accent" id="hubBtnRecordSong">
+              <span class="media-studio-action-icon">🎙️</span>
+              <div>
+                <div class="media-studio-action-title">RECORD AUDIO / SONG</div>
+                <div class="media-studio-action-sub">Mic studio &amp; audio upload</div>
+              </div>
+            </button>
+            <button type="button" class="media-studio-action-btn" id="hubBtnManageRecordings">
+              <span class="media-studio-action-icon">🗂️</span>
+              <div>
+                <div class="media-studio-action-title">MANAGE RECORDINGS</div>
+                <div class="media-studio-action-sub">Drafts, approvals &amp; publish</div>
+              </div>
+            </button>
+            <button type="button" class="media-studio-action-btn live-accent" id="hubBtnStartLive">
+              <span class="media-studio-action-icon">📡</span>
+              <div>
+                <div class="media-studio-action-title">START LIVE CLASS</div>
+                <div class="media-studio-action-sub">Live camera &amp; broadcast gate</div>
+              </div>
+            </button>
+          </div>
         </div>
 
         <div class="admin-nav-grid" id="adminTabs">
@@ -674,26 +726,54 @@
         <!-- 5. Video Management (Private-by-default Upload + Publish/Unpublish/Delete) -->
         <div id="admin-videos" class="admin-panel">
           <div class="card" style="margin-bottom:18px;">
-            <h3>Upload Video from Gallery / Computer (Private Draft)</h3>
-            <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 12px;">Every uploaded video starts as <strong>DRAFT</strong> and stays hidden from students until you explicitly click <strong>PUBLISH</strong>. Local browser drafts use IndexedDB (max 250 MB) until cloud object storage is connected.</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <h3>Upload Video from Gallery / Computer</h3>
+              <button type="button" class="btn-outline btn-sm" id="vidQuickPickBtn">📲 Choose Video File</button>
+            </div>
+            <div id="vidUploadStorageBanner" class="media-status-banner">Checking Cloudflare Stream cloud storage status…</div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 10px;">Every uploaded video starts private and is <strong>never published automatically</strong>. Authorized staff must explicitly click <strong>PUBLISH</strong>.</p>
+            <div class="pipeline-pills" aria-label="Video publishing statuses">
+              <span class="badge badge-DRAFT">DRAFT</span>
+              <span class="badge badge-UPLOADING">UPLOADING</span>
+              <span class="badge badge-PROCESSING">PROCESSING</span>
+              <span class="badge badge-READY">READY</span>
+              <span class="badge badge-PENDING_APPROVAL">PENDING_APPROVAL</span>
+              <span class="badge badge-PUBLISHED">PUBLISHED</span>
+              <span class="badge badge-UNPUBLISHED">UNPUBLISHED</span>
+              <span class="badge badge-FAILED">FAILED</span>
+            </div>
+            <div id="vidUploadErrorBox" class="media-error-box"></div>
             <div class="grid-2" style="gap:12px;">
               <div>
                 <label class="field-label" for="vidUploadTitle">Video Title</label>
                 <input id="vidUploadTitle" class="input" type="text" placeholder="Lesson title" />
                 <label class="field-label" for="vidUploadDesc">Description</label>
-                <input id="vidUploadDesc" class="input" type="text" placeholder="Lesson summary" />
+                <textarea id="vidUploadDesc" class="textarea" rows="2" placeholder="Lesson summary &amp; practice tips"></textarea>
               </div>
               <div>
                 <label class="field-label" for="vidUploadCourse">Course</label>
                 <select id="vidUploadCourse" class="select"></select>
                 <label class="field-label" for="vidUploadTier">Membership Eligibility</label>
-                <select id="vidUploadTier" class="select"><option value="BASIC">BASIC</option><option value="STANDARD">STANDARD</option><option value="NOBEL">NOBEL</option><option value="SUPREME">SUPREME</option></select>
+                <select id="vidUploadTier" class="select"><option value="BASIC">BASIC (₹599/mo)</option><option value="STANDARD">STANDARD (₹999/mo)</option><option value="NOBEL">NOBEL (₹1,999/mo)</option><option value="SUPREME">SUPREME (₹9,999)</option></select>
               </div>
             </div>
-            <label class="field-label" for="vidFileInput">Select Video File (MP4, WebM, MOV)</label>
-            <input id="vidFileInput" class="input" type="file" accept="video/*" />
-            <div class="progress-track" style="margin:12px 0;"><div id="vidUploadProgress" class="progress-fill" style="width:0%;"></div></div>
-            <button type="button" class="btn-primary" id="vidUploadSaveBtn">Save Private Video Draft</button>
+            <label class="field-label" for="vidFileInput">Select Video from Android Gallery, iPhone Photos, or Computer (MP4, WebM, MOV, M4V)</label>
+            <input id="vidFileInput" class="input" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/*" />
+            <div id="vidUploadPreviewWrap" style="display:none;margin-top:12px;">
+              <video id="vidUploadPreview" class="media-preview-box" controls playsinline></video>
+              <div id="vidUploadFileMeta" class="meta-line" style="margin-top:6px;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">
+              <span id="vidUploadProgressLabel" class="meta-line">Ready to select video</span>
+              <span id="vidUploadProgressPct" class="meta-line">0%</span>
+            </div>
+            <div class="progress-track" style="margin:6px 0 14px;"><div id="vidUploadProgress" class="progress-fill" style="width:0%;"></div></div>
+            <div class="media-controls-row" style="margin:0;">
+              <button type="button" class="btn-primary btn-sm" id="vidUploadSaveBtn">Save Draft</button>
+              <button type="button" class="btn-outline btn-sm" id="vidUploadSubmitApprovalBtn" disabled>Submit for Approval</button>
+              <button type="button" class="btn-outline btn-success btn-sm" id="vidUploadPublishNowBtn" disabled>Publish</button>
+              <button type="button" class="btn-outline btn-danger btn-sm" id="vidUploadClearBtn" disabled>Delete Selection</button>
+            </div>
           </div>
           <div class="card" style="margin-bottom:18px;">
             <h3>Video Library &amp; Publishing Pipeline</h3>
@@ -709,61 +789,141 @@
         <!-- 6. Video Recording Studio (Real Camera + Mic MediaRecorder) -->
         <div id="admin-video-studio" class="admin-panel">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
               <h3>Video Recording Studio (Camera + Microphone)</h3>
               <span id="vidRecBadge" class="badge">IDLE</span>
             </div>
-            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 12px;">Record directly using your device camera &amp; mic. Recordings are saved strictly as private <strong>DRAFT</strong> items until you publish them in Video Management.</p>
+            <div id="vidStudioStorageBanner" class="media-status-banner">Checking Cloudflare Stream cloud storage status…</div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 10px;">Record guitar lessons directly with your device camera and microphone. Camera &amp; mic resources are automatically released when recording stops or when you leave this page.</p>
+            <div id="vidStudioErrorBox" class="media-error-box"></div>
             <video id="vidLivePreview" class="media-preview-box" muted playsinline controls></video>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;">
-              <button type="button" class="btn-outline btn-sm" id="vidEnableCamBtn">Enable Camera &amp; Mic</button>
+            <div class="media-controls-row">
+              <button type="button" class="btn-outline btn-sm" id="vidEnableCamBtn">Open Camera</button>
+              <button type="button" class="btn-outline btn-sm" id="vidSwitchCamBtn" disabled>Switch Camera</button>
+              <button type="button" class="btn-outline btn-sm" id="vidMuteMicBtn" disabled>Microphone: On</button>
               <button type="button" class="btn-primary btn-sm" id="vidStartRecBtn" disabled>● Start Recording</button>
               <button type="button" class="btn-outline btn-sm" id="vidPauseRecBtn" disabled>Pause</button>
-              <button type="button" class="btn-outline btn-danger btn-sm" id="vidStopRecBtn" disabled>Stop</button>
+              <button type="button" class="btn-outline btn-danger btn-sm" id="vidStopRecBtn" disabled>Stop Recording</button>
+              <button type="button" class="btn-outline btn-sm" id="vidPreviewRecBtn" disabled>Preview Recording</button>
+              <button type="button" class="btn-outline btn-sm" id="vidRetakeRecBtn" disabled>Retake</button>
+              <button type="button" class="btn-outline btn-sm" id="vidDownloadRecBtn" disabled>Download Locally</button>
             </div>
-            <div class="grid-2" style="gap:10px;">
-              <input id="vidRecTitle" class="input" type="text" placeholder="Recording title" />
-              <select id="vidRecTier" class="select"><option value="BASIC">BASIC</option><option value="STANDARD">STANDARD</option><option value="NOBEL">NOBEL</option><option value="SUPREME">SUPREME</option></select>
+            <div class="grid-2" style="gap:10px;margin-top:8px;">
+              <div>
+                <label class="field-label" for="vidRecTitle">Lesson Title</label>
+                <input id="vidRecTitle" class="input" type="text" placeholder="e.g. Alternate Picking Exercise #1" />
+                <label class="field-label" for="vidRecDesc">Description</label>
+                <input id="vidRecDesc" class="input" type="text" placeholder="Short lesson description" />
+              </div>
+              <div>
+                <label class="field-label" for="vidRecCourse">Course</label>
+                <select id="vidRecCourse" class="select"></select>
+                <label class="field-label" for="vidRecTier">Membership Eligibility</label>
+                <select id="vidRecTier" class="select"><option value="BASIC">BASIC (₹599/mo)</option><option value="STANDARD">STANDARD (₹999/mo)</option><option value="NOBEL">NOBEL (₹1,999/mo)</option><option value="SUPREME">SUPREME (₹9,999)</option></select>
+              </div>
             </div>
-            <button type="button" class="btn-primary" id="vidSaveRecDraftBtn" style="margin-top:12px;" disabled>Save Recording as Private DRAFT</button>
+            <div class="media-controls-row" style="margin-top:14px;">
+              <button type="button" class="btn-primary btn-sm" id="vidSaveRecDraftBtn" disabled>Save Draft</button>
+              <button type="button" class="btn-outline btn-sm" id="vidRecSubmitApprovalBtn" disabled>Submit for Approval</button>
+              <button type="button" class="btn-outline btn-success btn-sm" id="vidRecPublishBtn" disabled>Publish</button>
+              <button type="button" class="btn-outline btn-danger btn-sm" id="vidRecDeleteBtn" disabled>Delete</button>
+            </div>
           </div>
         </div>
 
         <!-- 7. Music Recording Studio (Real Microphone Recording + Audio Upload) -->
         <div id="admin-music-studio" class="admin-panel">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
               <h3>Music Recording Studio</h3>
               <span id="audRecBadge" class="badge">IDLE</span>
             </div>
-            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 12px;">Record original songs, vocals, acoustic/electric guitar performances, or upload existing audio files. Every new recording saves as a private <strong>DRAFT</strong>.</p>
+            <div id="audStudioStorageBanner" class="media-status-banner">Local Audio Studio: recordings stay private on this device until cloud object storage is configured.</div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 10px;">Record original songs, vocals, acoustic/electric guitar performances, or upload existing audio files. Published songs appear in <strong>THE MUSIC STUDIO</strong>; unpublished songs stay private.</p>
+            <div id="audStudioErrorBox" class="media-error-box"></div>
             <audio id="audPreviewPlayer" controls style="width:100%;margin-bottom:12px;"></audio>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-              <button type="button" class="btn-primary btn-sm" id="audStartRecBtn">● Start Mic Recording</button>
-              <button type="button" class="btn-outline btn-sm" id="audPauseRecBtn" disabled>Pause</button>
-              <button type="button" class="btn-outline btn-danger btn-sm" id="audStopRecBtn" disabled>Stop</button>
+            <div class="media-controls-row">
+              <button type="button" class="btn-primary btn-sm" id="audStartRecBtn">🎙️ RECORD SONG</button>
+              <button type="button" class="btn-outline btn-sm" id="audPauseRecBtn" disabled>Pause Rec</button>
+              <button type="button" class="btn-outline btn-danger btn-sm" id="audStopRecBtn" disabled>Stop Recording</button>
+              <button type="button" class="btn-outline btn-sm" id="audPreviewBtn" disabled>Preview</button>
+              <button type="button" class="btn-outline btn-sm" id="audPlayBtn" disabled>Play</button>
+              <button type="button" class="btn-outline btn-sm" id="audPausePlayBtn" disabled>Pause</button>
+              <button type="button" class="btn-outline btn-sm" id="audRetakeBtn" disabled>Retake</button>
+              <button type="button" class="btn-outline btn-sm" id="audDownloadBtn" disabled>Download Locally</button>
             </div>
             <div class="grid-2" style="gap:10px;margin-bottom:10px;">
-              <input id="songTitleInput" class="input" type="text" placeholder="Song / Performance title" />
-              <input id="songArtistInput" class="input" type="text" placeholder="Artist name" value="Resident Guitarist" />
+              <div>
+                <label class="field-label" for="songTitleInput">Song / Performance Title</label>
+                <input id="songTitleInput" class="input" type="text" placeholder="Song / Performance title" />
+              </div>
+              <div>
+                <label class="field-label" for="songArtistInput">Artist Name</label>
+                <input id="songArtistInput" class="input" type="text" placeholder="Artist name" value="Resident Guitarist" />
+              </div>
             </div>
             <label class="field-label" for="songFileInput">Or Upload Existing Audio File (MP3, WAV, M4A, WebM, OGG)</label>
             <input id="songFileInput" class="input" type="file" accept="audio/*" />
-            <button type="button" class="btn-primary" id="songSaveDraftBtn" style="margin-top:12px;">Save Private Song DRAFT</button>
+            <div id="audFileMeta" class="meta-line" style="margin-top:6px;"></div>
+            <div class="media-controls-row" style="margin-top:14px;">
+              <button type="button" class="btn-primary btn-sm" id="songSaveDraftBtn">Save Draft</button>
+              <button type="button" class="btn-outline btn-success btn-sm" id="songPublishBtn" disabled>Publish</button>
+              <button type="button" class="btn-outline btn-sm" id="songUnpublishBtn" disabled>Unpublish</button>
+              <button type="button" class="btn-outline btn-danger btn-sm" id="songDeleteBtn" disabled>Delete</button>
+            </div>
           </div>
         </div>
 
         <!-- 8. Recorded Songs Management -->
         <div id="admin-songs" class="admin-panel">
           <div class="card">
-            <h3>Recorded Songs Manager (Controls THE MUSIC STUDIO)</h3>
-            <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 12px;">Only songs marked <strong>PUBLISHED</strong> appear publicly in THE MUSIC STUDIO.</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <h3>Recorded Songs Manager (Controls THE MUSIC STUDIO)</h3>
+              <button type="button" class="btn-primary btn-sm" id="songsJumpRecordBtn">🎙️ RECORD SONG</button>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:4px 0 12px;">Only songs marked <strong>PUBLISHED</strong> appear publicly in THE MUSIC STUDIO. Unpublished drafts stay private.</p>
             <div id="adminSongsList" class="list-stack"></div>
           </div>
         </div>
 
         <!-- 9. Live Classes -->
         <div id="admin-live" class="admin-panel grid-2">
+          <!-- Full-width Live Camera & Broadcast Control Studio -->
+          <div class="card live-cam-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <div>
+                <div class="eyebrow" style="margin-bottom:2px;">Instructor Broadcast Monitor</div>
+                <h3>Live Class Camera &amp; Broadcast Controls</h3>
+              </div>
+              <span id="liveCamBadge" class="badge badge-SCHEDULED">CAMERA OFF</span>
+            </div>
+            <div id="liveProviderStatusBanner" class="media-status-banner">Checking live streaming provider configuration…</div>
+            <div id="liveCamErrorBox" class="media-error-box"></div>
+            <div class="grid-2" style="gap:14px;align-items:start;">
+              <div>
+                <div class="live-cam-preview-wrap">
+                  <span id="liveCamOverlayPill" class="badge live-cam-overlay-pill">PREVIEW ONLY</span>
+                  <video id="liveCamPreview" muted playsinline autoplay></video>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="liveBroadcastClassSelect">Select Scheduled Live Class</label>
+                <select id="liveBroadcastClassSelect" class="select"></select>
+                <div id="liveCapacityNotice" class="meta-line" style="margin:8px 0 12px;">Target capacity: up to 2,000 students (unverified until streaming provider passes concurrent load testing).</div>
+                <div class="media-controls-row" style="margin:8px 0 0;">
+                  <button type="button" class="btn-outline btn-sm" id="liveOpenCamBtn">OPEN LIVE CAMERA</button>
+                  <button type="button" class="btn-outline btn-sm" id="liveSwitchCamBtn" disabled>Switch Camera</button>
+                  <button type="button" class="btn-outline btn-sm" id="liveMuteMicBtn" disabled>Mic: On</button>
+                  <button type="button" class="btn-outline btn-sm" id="liveCloseCamBtn" disabled>Close Camera</button>
+                </div>
+                <div class="media-controls-row" style="margin-top:10px;">
+                  <button type="button" class="btn-primary btn-sm" id="liveStartClassBtn">📡 START LIVE CLASS</button>
+                  <button type="button" class="btn-outline btn-danger btn-sm" id="liveEndClassBtn">END LIVE CLASS</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="card">
             <h3>Schedule Live Class</h3>
             <label class="field-label" for="admLiveTitle">Class Title</label>
@@ -786,7 +946,7 @@
             </div>
             <div class="grid-2" style="gap:10px;">
               <div><label class="field-label" for="admLiveDur">Duration (min)</label><input id="admLiveDur" class="input" type="number" min="15" max="240" value="60" /></div>
-              <div><label class="field-label" for="admLiveSeats">Max Capacity (up to 2,000)</label><input id="admLiveSeats" class="input" type="number" min="1" max="2000" value="200" /></div>
+              <div><label class="field-label" for="admLiveSeats">Target Max Capacity (up to 2,000)</label><input id="admLiveSeats" class="input" type="number" min="1" max="2000" value="200" /></div>
             </div>
             <label class="field-label" for="admLiveZoomUrl">Authorized Zoom Join URL (optional)</label>
             <input id="admLiveZoomUrl" class="input" type="url" placeholder="https://zoom.us/j/... (leave blank if unscheduled)" />

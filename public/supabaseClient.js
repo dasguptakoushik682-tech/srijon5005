@@ -275,6 +275,18 @@ export async function onAuthStateChange(callback) {
   return data?.subscription || null;
 }
 
+export async function getAccessToken() {
+  const sb = await getSupabaseClient();
+  if (!sb) return null;
+  try {
+    const { data, error } = await sb.auth.getSession();
+    if (error || !data?.session?.access_token) return null;
+    return data.session.access_token;
+  } catch {
+    return null;
+  }
+}
+
 export async function signOutSupabase() {
   const sb = await getSupabaseClient();
   if (sb) await sb.auth.signOut();
